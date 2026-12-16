@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TRADE ENGINE — mockup</title>
+<title>TRADE ENGINE</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://accounts.google.com/gsi/client" async defer onload="initGoogleSignIn()"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Kalam:wght@400&display=swap" rel="stylesheet">
+<script src="https://accounts.google.com/gsi/client" async defer onload="window.initGoogleSignIn && initGoogleSignIn()"></script>
 <style id="sharedStyles">
   :root{
     --bg-base:#0A0E13; --bg-panel:#121821; --bg-panel-alt:#161E28;
@@ -227,20 +227,104 @@
     .field.span2, .field.span3{grid-column:span 1;}
   }
 </style>
+<style id="loginStyles">
+  /* Login page: always light, whatever theme is chosen inside the app */
+  body.locked{padding:0;}
+  body.locked > .wrap, body.locked > .fab, body.locked > .modal-backdrop{display:none;}
+  body:not(.locked) > .login{display:none;}
+  .login{--rule:36px; --ink:#1F3A6E; --text-primary:#1B222B; --accent:#B5792E;
+    min-height:100vh; min-height:100dvh; display:grid; grid-template-columns:minmax(0,1.75fr) minmax(340px,1fr); background:#EEF0F3; color:#1B222B;}
+  .page{position:relative; display:flex; flex-direction:column; padding:calc(var(--rule)*3) 56px var(--rule) 124px; padding-top:max(var(--rule),round(down,calc(50vh - 256px),var(--rule)));
+    background:linear-gradient(90deg,transparent 91px,#E9A3A8 91px,#E9A3A8 92px,transparent 92px),
+      repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--rule) - 1px),#D5E1F0 calc(var(--rule) - 1px),#D5E1F0 var(--rule)),#FFFFFF;
+    border-right:1px solid #C3C9D1;}
+  .page > *{width:100%; max-width:760px;}
+  /* nudge handwriting so its baseline sits on the ruled lines */
+  .page-date{position:relative; top:10px;} .page-line{position:relative; top:-16px;}
+  .page-date{margin:0 0 var(--rule); font:400 20px/var(--rule) 'Kalam',cursive; color:#5B6472;}
+  .page-line{margin:0 0 var(--rule); font:400 50px/calc(var(--rule)*2) 'Kalam',cursive; color:var(--ink); max-width:15em; text-wrap:balance;}
+  .page-chart{display:block; height:auto; overflow:visible;}
+  .page-chart .up path{stroke:#189367;} .page-chart .up rect{fill:#189367;}
+  .page-chart .dn path{stroke:#D93A44;} .page-chart .dn rect{fill:#D93A44;}
+  .page-chart path{fill:none; stroke-width:2;}
+  .page-chart .stop{stroke:#D93A44; stroke-dasharray:7 6; stroke-width:1.5;}
+  .page-chart .note path{stroke:var(--ink); stroke-width:1.6; stroke-linecap:round;}
+  .page-chart text{font:400 19px 'Kalam',cursive; fill:var(--ink);}
+  .page-chart .red text{fill:#B92832;}
+  .entry{display:flex; align-items:center; justify-content:center; padding:40px;}
+  .entry-in{width:100%; max-width:300px;}
+  .entry h2{margin:56px 0 22px; font:600 28px/1.2 var(--display); letter-spacing:-0.3px;}
+  .gsi-slot{min-height:44px; color-scheme:light;}
+  .login.busy .gsi-slot{opacity:.35; pointer-events:none;}
+  .login-status{margin:12px 0 0; min-height:40px; font-size:13px; color:#5B6472;}
+  .login-status.err{color:#B92832;}
+  .entry-note{margin:20px 0 0; font-size:12px; line-height:1.6; color:#5B6472;}
+  @media (prefers-reduced-motion:no-preference){
+    .page-chart g{animation:ink .3s ease-out both; animation-delay:calc(var(--i)*90ms + 200ms);}
+    @keyframes ink{from{opacity:0;}}
+  }
+  @media (max-width:900px){
+    .login{--rule:30px; grid-template-columns:1fr; grid-template-rows:auto 1fr;}
+    .page{padding:var(--rule) 20px var(--rule) 56px; padding-top:var(--rule); border-right:0; border-bottom:1px solid #C3C9D1;
+      background:linear-gradient(90deg,transparent 39px,#E9A3A8 39px,#E9A3A8 40px,transparent 40px),
+        repeating-linear-gradient(180deg,transparent 0,transparent calc(var(--rule) - 1px),#D5E1F0 calc(var(--rule) - 1px),#D5E1F0 var(--rule)),#FFFFFF;}
+    .page-date{font-size:17px; top:9px;}
+    .page-line{font-size:34px; line-height:calc(var(--rule)*2); top:-12px; margin-bottom:0;}
+    .entry{align-items:flex-start; padding:32px 24px;}
+    .entry h2{margin-top:24px;}
+  }
+  @media (max-width:600px){ .page-chart .note{display:none;} }
+</style>
 </head>
-<body>
+<body data-theme="light" class="locked">
+<main class="login" id="login">
+  <section class="page">
+    <p class="page-date" id="loginDate"></p>
+    <h1 class="page-line" id="loginLine">Follow the plan. Let profit be the side effect.</h1>
+    <svg class="page-chart" viewBox="0 0 720 260" role="img" aria-label="A hand-annotated candlestick chart of one planned trade: wait, enter, hold, exit at target">
+        <g class="up" style="--i:0"><path d="M40 156V180"/><rect x="31" y="162" width="18" height="12"/></g>
+        <g class="dn" style="--i:1"><path d="M88 154V176"/><rect x="79" y="162" width="18" height="8"/></g>
+        <g class="up" style="--i:2"><path d="M136 146V174"/><rect x="127" y="152" width="18" height="18"/></g>
+        <g class="dn" style="--i:3"><path d="M184 142V164"/><rect x="175" y="152" width="18" height="6"/></g>
+        <g class="up" style="--i:4"><path d="M232 134V162"/><rect x="223" y="140" width="18" height="18"/></g>
+        <g class="dn" style="--i:5"><path d="M280 130V152"/><rect x="271" y="140" width="18" height="6"/></g>
+        <g class="up" style="--i:6"><path d="M328 118V150"/><rect x="319" y="124" width="18" height="22"/></g>
+        <g class="up" style="--i:7"><path d="M376 102V130"/><rect x="367" y="108" width="18" height="16"/></g>
+        <g class="dn" style="--i:8"><path d="M424 100V122"/><rect x="415" y="108" width="18" height="8"/></g>
+        <g class="up" style="--i:9"><path d="M472 90V120"/><rect x="463" y="96" width="18" height="20"/></g>
+        <g class="up" style="--i:10"><path d="M520 74V102"/><rect x="511" y="80" width="18" height="16"/></g>
+        <g class="dn" style="--i:11"><path d="M568 72V94"/><rect x="559" y="80" width="18" height="6"/></g>
+        <g class="up" style="--i:12"><path d="M616 58V90"/><rect x="607" y="64" width="18" height="22"/></g>
+        <g class="up" style="--i:13"><path d="M664 42V68"/><rect x="655" y="48" width="18" height="16"/></g>
+        <path class="stop" d="M262 176H560"/>
+        <g class="note" style="--i:5"><path d="M150 108C158 120 166 128 180 134"/><text x="62" y="98">waited for my level</text></g>
+        <g class="note" style="--i:8"><path d="M330 206C330 180 330 168 329 156"/><text x="262" y="228">entered, as planned</text></g>
+        <g class="note red" style="--i:10"><text x="572" y="182">stop, never moved</text></g>
+        <g class="note" style="--i:13"><path d="M590 32C612 28 626 32 646 40"/><text x="440" y="38">booked at target</text></g>
+    </svg>
+  </section>
+  <section class="entry">
+    <div class="entry-in">
+      <div class="brand"><span class="prompt">&gt;_</span> TRADE ENGINE</div>
+      <h2>Open your journal</h2>
+      <div class="gsi-slot"><div id="gsiRealButton"></div></div>
+      <p class="login-status" id="loginStatus" role="status"></p>
+      <p class="entry-note">Your trades stay in your own Google Sheet. Only your account can open them.</p>
+    </div>
+  </section>
+</main>
 <div class="wrap">
 
   <div class="topbar">
     <div class="brand"><span class="prompt">&gt;_</span> TRADE ENGINE<span class="cursor"><span class="candle c1"></span><span class="candle c2"></span><span class="candle c3"></span></span></div>
     <div class="top-right">
-      <span id="asof">as of 27 Feb 2026, 15:32</span>
+      <span id="asof"></span>
 
       <div class="theme-select">
         <button class="theme-btn" onclick="toggleThemeMenu()">◐ THEME</button>
         <div class="theme-menu" id="themeMenu">
-          <div class="theme-opt sel" data-theme="dark" onclick="setTheme('dark')"><span class="theme-swatch" style="background:#0A0E13;"></span>Dark</div>
-          <div class="theme-opt" data-theme="light" onclick="setTheme('light')"><span class="theme-swatch" style="background:#EEF0F3;"></span>Light</div>
+          <div class="theme-opt" data-theme="dark" onclick="setTheme('dark')"><span class="theme-swatch" style="background:#0A0E13;"></span>Dark</div>
+          <div class="theme-opt sel" data-theme="light" onclick="setTheme('light')"><span class="theme-swatch" style="background:#EEF0F3;"></span>Light</div>
           <div class="theme-opt" data-theme="custom" onclick="setTheme('custom')"><span class="theme-swatch" style="background:#D9A44E;"></span>Custom</div>
           <div class="custom-row" id="customRow" style="display:none;">
             <label>Accent</label>
@@ -249,11 +333,10 @@
         </div>
       </div>
 
-      <div class="account-chip signedout" id="acctChip" onclick="triggerSignIn()">
+      <div class="account-chip" id="acctChip" onclick="signOut()" title="Sign out">
         <span class="dot" id="acctDot">?</span>
-        <span class="lbl" id="acctLbl">Sign in with Google</span>
+        <span class="lbl" id="acctLbl"></span>
       </div>
-      <div id="gsiRealButton" style="position:absolute; opacity:0; pointer-events:none; top:-9999px; left:-9999px;"></div>
 
       <button class="refresh-btn" id="refreshBtn" onclick="doRefresh()"><span class="spin">&#8635;</span> REFRESH</button>
     </div>
@@ -279,10 +362,10 @@
 
   <div class="view active" id="view-dashboard">
     <div class="stat-grid">
-      <div class="stat-card"><div class="stat-label">Current Capital</div><div class="stat-value" id="statCapitalValue">₹7,47,475</div><div class="stat-sub up" id="statCapitalSub">▲ +6.8% vs start</div></div>
-      <div class="stat-card"><div class="stat-label">Journey to 1 Cr</div><div class="stat-value" id="statGoalValue">0.47%</div><div class="stat-sub" id="statGoalSub">₹99,52,525 remaining</div></div>
-      <div class="stat-card"><div class="stat-label">Month P&amp;L vs Target</div><div class="stat-value up" id="statMonthPLValue">₹41,462</div><div class="stat-sub" id="statMonthPLSub">Target ₹35,000 · <span class="up">achieved</span></div></div>
-      <div class="stat-card"><div class="stat-label">Hit Ratio</div><div class="stat-value" id="statHitRatioValue">55.0%</div><div class="stat-sub" id="statHitRatioSub">11W / 9L</div></div>
+      <div class="stat-card"><div class="stat-label">Current Capital</div><div class="stat-value" id="statCapitalValue">—</div><div class="stat-sub" id="statCapitalSub"></div></div>
+      <div class="stat-card"><div class="stat-label">Journey to 1 Cr</div><div class="stat-value" id="statGoalValue">—</div><div class="stat-sub" id="statGoalSub"></div></div>
+      <div class="stat-card"><div class="stat-label">Month P&amp;L vs Target</div><div class="stat-value" id="statMonthPLValue">—</div><div class="stat-sub" id="statMonthPLSub"></div></div>
+      <div class="stat-card"><div class="stat-label">Hit Ratio</div><div class="stat-value" id="statHitRatioValue">—</div><div class="stat-sub" id="statHitRatioSub"></div></div>
     </div>
     <div class="grid-2">
       <div class="panel"><div class="panel-title">Capital growth
@@ -294,7 +377,7 @@
           </div>
         </div>
       </div>
-        <div style="position:relative; height:220px;"><canvas id="equityChart" role="img" aria-label="Line chart comparing planned and actual capital growth from September to February"></canvas></div></div>
+        <div style="position:relative; height:220px;"><canvas id="equityChart" role="img" aria-label="Line chart comparing planned and actual capital growth by month"></canvas></div></div>
       <div class="panel"><div class="panel-title">Win rate
         <div class="panel-title-right">
           <div class="info-wrap">
@@ -303,7 +386,7 @@
           </div>
         </div>
       </div>
-        <div style="position:relative; height:220px;"><canvas id="winRateChart" role="img" aria-label="Donut chart showing 11 winning trades and 9 losing trades"></canvas></div></div>
+        <div style="position:relative; height:220px;"><canvas id="winRateChart" role="img" aria-label="Donut chart of winning and losing trades"></canvas></div></div>
     </div>
     <div class="grid-2b">
       <div class="panel"><div class="panel-title">P&amp;L by segment
@@ -337,14 +420,14 @@
     </div>
     <div class="panel"><div class="panel-title">SWOT — performance snapshot</div>
       <div class="metric-grid">
-        <div class="metric-cell"><div class="stat-label">Total trades</div><div class="stat-value" id="swotTotal">20</div></div>
-        <div class="metric-cell"><div class="stat-label">Gross P&amp;L</div><div class="stat-value up" id="swotGross">₹49,675</div></div>
-        <div class="metric-cell"><div class="stat-label">Net P&amp;L</div><div class="stat-value up" id="swotNet">₹47,475</div></div>
-        <div class="metric-cell"><div class="stat-label">Win rate</div><div class="stat-value" id="swotWinRate">55.0%</div></div>
-        <div class="metric-cell"><div class="stat-label">Avg win</div><div class="stat-value up" id="swotAvgWin">₹6,443</div></div>
-        <div class="metric-cell"><div class="stat-label">Avg loss</div><div class="stat-value down" id="swotAvgLoss">-₹2,356</div></div>
-        <div class="metric-cell"><div class="stat-label">Max profit</div><div class="stat-value up" id="swotMaxProfit">₹11,500</div></div>
-        <div class="metric-cell"><div class="stat-label">Reward/risk</div><div class="stat-value" id="swotRR">2.74</div></div>
+        <div class="metric-cell"><div class="stat-label">Total trades</div><div class="stat-value" id="swotTotal">—</div></div>
+        <div class="metric-cell"><div class="stat-label">Gross P&amp;L</div><div class="stat-value" id="swotGross">—</div></div>
+        <div class="metric-cell"><div class="stat-label">Net P&amp;L</div><div class="stat-value" id="swotNet">—</div></div>
+        <div class="metric-cell"><div class="stat-label">Win rate</div><div class="stat-value" id="swotWinRate">—</div></div>
+        <div class="metric-cell"><div class="stat-label">Avg win</div><div class="stat-value" id="swotAvgWin">—</div></div>
+        <div class="metric-cell"><div class="stat-label">Avg loss</div><div class="stat-value" id="swotAvgLoss">—</div></div>
+        <div class="metric-cell"><div class="stat-label">Max profit</div><div class="stat-value" id="swotMaxProfit">—</div></div>
+        <div class="metric-cell"><div class="stat-label">Reward/risk</div><div class="stat-value" id="swotRR">—</div></div>
       </div>
     </div>
     <div class="panel"><div class="panel-title">Trade plan progress <span class="badge">TARGET VS ACTUAL POINTS</span></div>
@@ -360,15 +443,15 @@
       <div class="panel-title">Capital Allocation <span class="badge">LIVE — EDITS RECALCULATE INSTANTLY</span></div>
       <div class="total-cap-row">
         <label>Total current capital</label>
-        <input type="number" id="totalCapital" value="738000" oninput="recalcCapital()">
+        <input type="number" id="totalCapital" value="0" oninput="recalcCapital()">
       </div>
       <table class="edit-table">
         <thead><tr><th>Segment</th><th>%_Allocation</th><th>Allocated_Capital</th><th>Risk_%_Per_Trade</th><th>Max_Risk_Per_Trade</th></tr></thead>
         <tbody id="capitalBody">
           <tr><td class="seg-name" id="segname-0">Index</td><td><div class="pct-field"><input type="number" step="0.1" class="pct-in" value="0" oninput="recalcCapital()"><span class="pct-suffix">%</span></div></td><td class="readout" id="alloc-0">—</td><td><div class="pct-field"><input type="number" step="0.01" class="risk-in" value="0" oninput="recalcCapital()"><span class="pct-suffix">%</span></div></td><td class="readout" id="maxrisk-0">—</td></tr>
-          <tr><td class="seg-name" id="segname-1">Commodities</td><td><div class="pct-field"><input type="number" step="0.1" class="pct-in" value="25" oninput="recalcCapital()"><span class="pct-suffix">%</span></div></td><td class="readout" id="alloc-1">—</td><td><div class="pct-field"><input type="number" step="0.01" class="risk-in" value="2" oninput="recalcCapital()"><span class="pct-suffix">%</span></div></td><td class="readout" id="maxrisk-1">—</td></tr>
-          <tr><td class="seg-name" id="segname-2">Equity</td><td><div class="pct-field"><input type="number" step="0.1" class="pct-in" value="30" oninput="recalcCapital()"><span class="pct-suffix">%</span></div></td><td class="readout" id="alloc-2">—</td><td><div class="pct-field"><input type="number" step="0.01" class="risk-in" value="1" oninput="recalcCapital()"><span class="pct-suffix">%</span></div></td><td class="readout" id="maxrisk-2">—</td></tr>
-          <tr><td class="seg-name" id="segname-3">Options</td><td><div class="pct-field"><input type="number" step="0.1" class="pct-in" value="45" oninput="recalcCapital()"><span class="pct-suffix">%</span></div></td><td class="readout" id="alloc-3">—</td><td><div class="pct-field"><input type="number" step="0.01" class="risk-in" value="1" oninput="recalcCapital()"><span class="pct-suffix">%</span></div></td><td class="readout" id="maxrisk-3">—</td></tr>
+          <tr><td class="seg-name" id="segname-1">Commodities</td><td><div class="pct-field"><input type="number" step="0.1" class="pct-in" value="0" oninput="recalcCapital()"><span class="pct-suffix">%</span></div></td><td class="readout" id="alloc-1">—</td><td><div class="pct-field"><input type="number" step="0.01" class="risk-in" value="0" oninput="recalcCapital()"><span class="pct-suffix">%</span></div></td><td class="readout" id="maxrisk-1">—</td></tr>
+          <tr><td class="seg-name" id="segname-2">Equity</td><td><div class="pct-field"><input type="number" step="0.1" class="pct-in" value="0" oninput="recalcCapital()"><span class="pct-suffix">%</span></div></td><td class="readout" id="alloc-2">—</td><td><div class="pct-field"><input type="number" step="0.01" class="risk-in" value="0" oninput="recalcCapital()"><span class="pct-suffix">%</span></div></td><td class="readout" id="maxrisk-2">—</td></tr>
+          <tr><td class="seg-name" id="segname-3">Options</td><td><div class="pct-field"><input type="number" step="0.1" class="pct-in" value="0" oninput="recalcCapital()"><span class="pct-suffix">%</span></div></td><td class="readout" id="alloc-3">—</td><td><div class="pct-field"><input type="number" step="0.01" class="risk-in" value="0" oninput="recalcCapital()"><span class="pct-suffix">%</span></div></td><td class="readout" id="maxrisk-3">—</td></tr>
           <tr><td style="font-weight:600;">Total_%_Check</td><td class="readout" id="pctCheck" colspan="4">—</td></tr>
         </tbody>
       </table>
@@ -508,7 +591,7 @@
           <div class="entry-summary" id="entrySummary"></div>
 
           <div class="form-grid" style="margin-top:16px;">
-            <div class="field"><label>Exit date</label><input type="date" id="c_exitdate" value="2026-02-27" oninput="calcClosePnl()"></div>
+            <div class="field"><label>Exit date</label><input type="date" id="c_exitdate" oninput="calcClosePnl()"></div>
             <div class="field"><label>Exit price</label><input type="number" id="c_exitprice" oninput="calcClosePnl()"></div>
             <div class="field"><label>Brokerage &amp; taxes</label><input type="number" id="c_brok" value="150" oninput="calcClosePnl()"></div>
             <div class="field"><label>Profit/loss type</label><select id="c_pltype"><option>Rule-based Win</option><option>Rule-based Loss</option><option>Impulsive Win</option><option>Impulsive Loss</option></select></div>
@@ -554,7 +637,7 @@
     light:  { grid:'#DDE1E6', textSecondary:'#5B6472', profit:'#189367', loss:'#D93A44', accent:'#B5792E', panelBg:'#FFFFFF' },
     custom: { grid:'#232C38', textSecondary:'#8C97A6', profit:'#33D69A', loss:'#F0555F', accent:'#D9A44E', panelBg:'#121821' }
   };
-  var currentTheme = 'dark';
+  var currentTheme = 'light';
   var charts = {};
 
   Chart.register(ChartDataLabels);
@@ -617,38 +700,97 @@
   var idToken = null;
   var capitalRowMeta = null; // __row numbers for each segment, filled in after fetch
 
-  function initGoogleSignIn(){
-    if(!window.google || !google.accounts) return;
-    google.accounts.id.initialize({ client_id: CLIENT_ID, callback: handleCredentialResponse });
-    google.accounts.id.renderButton(document.getElementById('gsiRealButton'), { theme: 'outline', size: 'large' });
+  // ---------- LOGIN PAGE ----------
+  // The app stays hidden (body.locked) until the backend has accepted the Google account.
+  var LOGIN_LINES = [
+    'Follow the plan. Let profit be the side effect.',
+    'A small loss, taken on time, is a good trade.',
+    'No setup, no trade. Waiting is a position too.',
+    'Write it down today. Read it before the next one.',
+    'Protect the capital first. Tomorrow needs it.',
+    'You can’t control the market. You can control the size.',
+    'One honest entry a day beats a hundred tips.'
+  ];
+  (function(){
+    var now = new Date();
+    var day = Math.floor((now - now.getTimezoneOffset() * 60000) / 86400000);
+    document.getElementById('loginLine').textContent = LOGIN_LINES[day % LOGIN_LINES.length];
+    document.getElementById('loginDate').textContent = now.toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long'});
+  })();
+
+  function setLoginStatus(msg, isError){
+    var el = document.getElementById('loginStatus');
+    el.textContent = msg || '';
+    el.classList.toggle('err', !!isError);
+  }
+  function setLoginBusy(busy){ document.getElementById('login').classList.toggle('busy', busy); }
+
+  function lockApp(msg){
+    idToken = null;
+    document.body.classList.add('locked');
+    setLoginBusy(false);
+    setLoginStatus(msg, true);
+  }
+  function openApp(){
+    document.body.classList.remove('locked');
+    setLoginBusy(false);
+    setLoginStatus('');
+    setAsOf();
+    Object.keys(charts).forEach(function(k){ charts[k].resize(); });
+  }
+  function setAsOf(){
+    document.getElementById('asof').textContent = 'as of ' + new Date().toLocaleString('en-IN', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+  }
+  // Several requests can fail together when a sign-in expires, so only the first one is reported.
+  function onLoadError(what, error){
+    if(error === 'unauthorized'){
+      if(!idToken) return;
+      lockApp(document.body.classList.contains('locked')
+        ? 'This Google account can’t open this journal. Use the account that owns the sheet.'
+        : 'Your sign-in expired. Sign in again to continue.');
+      return;
+    }
+    alert('Error loading ' + what + ': ' + error);
   }
 
-  function triggerSignIn(){
-    if(idToken){ signOut(); return; }
-    var btn = document.querySelector('#gsiRealButton div[role=button]');
-    if(btn) btn.click(); else if(window.google && google.accounts) google.accounts.id.prompt();
+  var gsiReady = false;
+  function initGoogleSignIn(){
+    if(gsiReady || !window.google || !google.accounts) return;
+    gsiReady = true;
+    google.accounts.id.initialize({ client_id: CLIENT_ID, callback: handleCredentialResponse });
+    google.accounts.id.renderButton(document.getElementById('gsiRealButton'), { theme: 'outline', size: 'large', text: 'signin_with', width: 280 });
+    setLoginStatus('');
+  }
+  initGoogleSignIn(); // covers the case where Google's script loaded before this one
+  setTimeout(function(){
+    if(!gsiReady) setLoginStatus('Google sign-in didn’t load. Check your connection or ad blocker, then reload the page.', true);
+  }, 8000);
+
+  function loadAllData(){
+    return Promise.all([fetchCapitalData(), fetchTradePlanData(), fetchJournalData(), fetchRoadmapData(), fetchConfigData()]);
   }
 
   function handleCredentialResponse(response){
-    idToken = response.credential;
-    var payload = JSON.parse(atob(response.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
-    var chip = document.getElementById('acctChip');
-    chip.classList.remove('signedout');
+    var token = response.credential;
+    idToken = token;
+    var bytes = Uint8Array.from(atob(token.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')), function(c){ return c.charCodeAt(0); });
+    var payload = JSON.parse(new TextDecoder().decode(bytes));
     document.getElementById('acctDot').textContent = (payload.name || payload.email || '?').charAt(0).toUpperCase();
     document.getElementById('acctLbl').textContent = payload.email;
-    fetchCapitalData();
-    fetchTradePlanData();
-    fetchJournalData();
-    fetchRoadmapData();
-    fetchConfigData();
+    setLoginBusy(true);
+    setLoginStatus('Opening your journal…');
+    loadAllData().then(function(){
+      if(idToken === token) openApp();
+    }).catch(function(err){
+      console.error(err);
+      if(idToken === token) lockApp('Couldn’t reach your Google Sheet. Check your connection and sign in again.');
+    });
   }
 
   function signOut(){
     idToken = null;
-    var chip = document.getElementById('acctChip');
-    chip.classList.add('signedout');
-    document.getElementById('acctDot').textContent = '?';
-    document.getElementById('acctLbl').textContent = 'Sign in with Google';
+    if(window.google && google.accounts) google.accounts.id.disableAutoSelect();
+    location.reload(); // clears every trade from the page's memory
   }
 
   function postAction(action, payload){
@@ -656,7 +798,13 @@
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ token: idToken, action: action, payload: payload })
-    }).then(function(r){ return r.json(); });
+    }).then(function(r){ return r.json(); }).then(function(res){
+      if(res.error === 'unauthorized'){
+        lockApp('Your sign-in expired. Sign in again to continue.');
+        return { error: 'Your sign-in expired, so nothing was saved. Sign in again on the main page, then retry.' };
+      }
+      return res;
+    });
   }
 
   var configInstruments = [];
@@ -668,7 +816,7 @@
     return fetch(WEBAPP_URL + '?token=' + encodeURIComponent(idToken) + '&action=config')
       .then(function(r){ return r.json(); })
       .then(function(data){
-        if(data.error){ alert('Error loading Config: ' + data.error); return; }
+        if(data.error){ onLoadError('Config', data.error); return; }
         configInstruments = data || [];
         instrumentTypeMap = {};
         configInstruments.forEach(function(row){
@@ -725,7 +873,7 @@
     return fetch(WEBAPP_URL + '?token=' + encodeURIComponent(idToken) + '&action=capital')
       .then(function(r){ return r.json(); })
       .then(function(data){
-        if(data.error){ alert('Error loading Capital Allocation: ' + data.error); return; }
+        if(data.error){ onLoadError('Capital Allocation', data.error); return; }
         totalCapitalValue = Number(data.totalCapital || 0);
         capitalSegments = data.segments || [];
         document.getElementById('totalCapital').value = data.totalCapital || 0;
@@ -749,7 +897,7 @@
     return fetch(WEBAPP_URL + '?token=' + encodeURIComponent(idToken) + '&action=roadmap')
       .then(function(r){ return r.json(); })
       .then(function(data){
-        if(data.error){ alert('Error loading Roadmap: ' + data.error); return; }
+        if(data.error){ onLoadError('Roadmap', data.error); return; }
         roadmapData = data || [];
         renderDashboard();
       });
@@ -855,10 +1003,10 @@
   function doRefresh(){
     var btn = document.getElementById('refreshBtn');
     btn.classList.add('loading');
-    var refreshTask = idToken ? Promise.all([fetchCapitalData(), fetchTradePlanData(), fetchJournalData(), fetchRoadmapData(), fetchConfigData()]) : Promise.resolve();
+    var refreshTask = idToken ? loadAllData() : Promise.resolve();
     refreshTask.finally(function(){
       btn.classList.remove('loading');
-      document.getElementById('asof').textContent = 'as of ' + new Date().toLocaleString('en-IN', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+      setAsOf();
     });
   }
 
@@ -910,7 +1058,7 @@
     return fetch(WEBAPP_URL + '?token=' + encodeURIComponent(idToken) + '&action=journal')
       .then(function(r){ return r.json(); })
       .then(function(data){
-        if(data.error){ alert('Error loading Trade Journal: ' + data.error); return; }
+        if(data.error){ onLoadError('Trade Journal', data.error); return; }
         journalData = data || [];
         openTrades = journalData.filter(function(r){ return !isClosedRow_(r); }).map(function(r){
           var entryDate = new Date(r.Entry_Date);
@@ -1064,7 +1212,7 @@
     return fetch(WEBAPP_URL + '?token=' + encodeURIComponent(idToken) + '&action=tradePlan')
       .then(function(r){ return r.json(); })
       .then(function(data){
-        if(data.error){ alert('Error loading Trade Plan: ' + data.error); return; }
+        if(data.error){ onLoadError('Trade Plan', data.error); return; }
         tradePlanRows = (data || []).map(function(r){
           return { month: r.Month, week: r.Week_Number, instrument: r.Instrument_Name, points: r.Target_Points, lot: r.Lot_Size };
         });
@@ -1339,6 +1487,7 @@
     '  selectedTradeIdx = i;',
     '  var t = opener.openTrades[i];',
     '  document.getElementById("entrySummary").innerHTML = "<div class=\\"es-item\\"><div class=\\"es-label\\">Instrument</div><div class=\\"es-value\\">"+t.instrument+"</div></div><div class=\\"es-item\\"><div class=\\"es-label\\">Direction</div><div class=\\"es-value\\">"+t.direction+"</div></div><div class=\\"es-item\\"><div class=\\"es-label\\">Entry price</div><div class=\\"es-value\\">\u20b9"+t.entry+"</div></div><div class=\\"es-item\\"><div class=\\"es-label\\">Qty</div><div class=\\"es-value\\">"+t.qty+"</div></div>";',
+    '  var _n = new Date(); document.getElementById("c_exitdate").value = new Date(_n - _n.getTimezoneOffset()*60000).toISOString().slice(0,10);',
     '  document.getElementById("c_exitprice").value = t.entry;',
     '  document.getElementById("openTradesListView").style.display = "none";',
     '  document.getElementById("closeTradeFormView").style.display = "block";',
@@ -1564,6 +1713,7 @@
   buildRoadmapTable();
   renderJournalTable();
   buildWeeklyTable();
+  setTheme('light');
 </script>
 </body>
 </html>
