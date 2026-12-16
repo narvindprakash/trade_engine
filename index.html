@@ -77,11 +77,13 @@
   @keyframes spin{to{transform:rotate(360deg);}}
 
   .ticker-outer{overflow:hidden; background:var(--bg-panel-alt); border:1px solid var(--border); border-radius:6px; margin-bottom:16px; padding:8px 0;}
-  .ticker-track{display:flex; gap:40px; white-space:nowrap; animation:scroll 22s linear infinite; width:max-content;}
+  .ticker-track{display:flex; white-space:nowrap; animation:scroll 120s linear infinite; width:max-content;}
+  .ticker-outer:hover .ticker-track{animation-play-state:paused;}
   @keyframes scroll{from{transform:translateX(0);} to{transform:translateX(-50%);}}
-  @media (prefers-reduced-motion: reduce){ .ticker-track{animation:none;} }
-  .ticker-item{font-size:12px; color:var(--text-secondary); padding:0 20px; display:flex; gap:6px; align-items:center;}
+  @media (prefers-reduced-motion: reduce){ .ticker-track{animation:none;} .ticker-outer{overflow-x:auto;} }
+  .ticker-item{font-size:12px; color:var(--text-secondary); padding:0 40px; display:flex; gap:6px; align-items:center;}
   .ticker-item b{color:var(--text-primary); font-weight:500;}
+  .ticker-item.mind{font:400 17px/20px 'Kalam',cursive; color:var(--accent);}
   .up{color:var(--profit);} .down{color:var(--loss);}
 
   .navbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:10px;}
@@ -703,12 +705,23 @@
   // ---------- LOGIN PAGE ----------
   // The app stays hidden (body.locked) until the backend has accepted the Google account.
   var LOGIN_LINES = [
+    'Good loss is a win.',
+    'WAIT WAIT WAIT for the right WEAPON.',
     'Follow the plan. Let profit be the side effect.',
+    '30% analysis, 70% psychology.',
+    'There is no half run in cricket.',
     'A small loss, taken on time, is a good trade.',
+    'Stop loss is a retreat, not a defeat.',
+    'Market jo dega mujhe manzoor.',
     'No setup, no trade. Waiting is a position too.',
+    'Be like a sniper. Be like a crocodile.',
+    'Mila toh theek, nahi mila toh theek.',
     'Write it down today. Read it before the next one.',
+    'Mere paas setups hain, kya mere paas patience hai?',
     'Protect the capital first. Tomorrow needs it.',
+    'Bandook bhi hamari, goli bhi hamari, waqt bhi hamara hoga.',
     'You can’t control the market. You can control the size.',
+    'Accept every outcome with a smile.',
     'One honest entry a day beats a hundred tips.'
   ];
   (function(){
@@ -736,6 +749,7 @@
     setLoginBusy(false);
     setLoginStatus('');
     setAsOf();
+    setTickerSpeed();
     Object.keys(charts).forEach(function(k){ charts[k].resize(); });
   }
   function setAsOf(){
@@ -987,10 +1001,65 @@
     ];
     if(best) tickerItems.push(['BEST SEGMENT', best[0] + ' ' + fmtMoney_(best[1]), 'up']);
     if(worst && worst !== best) tickerItems.push(['WORST SEGMENT', worst[0] + ' ' + fmtMoney_(worst[1]), worst[1] < 0 ? 'down' : '']);
-    var track = document.getElementById('tickerTrack');
+    // two stats, then one mind line, and so on
+    var minds = todaysMindLines();
     var h = '';
-    for(var rep = 0; rep < 2; rep++){ tickerItems.forEach(function(it){ h += '<div class="ticker-item">' + it[0] + ' <b class="' + it[2] + '">' + it[1] + '</b></div>'; }); }
-    track.innerHTML = h;
+    tickerItems.forEach(function(it, i){
+      h += '<div class="ticker-item">' + it[0] + ' <b class="' + it[2] + '">' + it[1] + '</b></div>';
+      if(i % 2 === 1 && minds.length) h += '<div class="ticker-item mind">' + minds.shift() + '</div>';
+    });
+    minds.forEach(function(m){ h += '<div class="ticker-item mind">' + m + '</div>'; });
+    document.getElementById('tickerTrack').innerHTML = h + h; // second copy makes the loop seamless
+    setTickerSpeed();
+  }
+
+  // ---------- TICKER MIND LINES: edit this list freely ----------
+  var MIND_LINES = [
+    'Good loss is a win.',
+    'WAIT WAIT WAIT for the right WEAPON.',
+    'Losses hurt about twice as much as gains feel good. Size for that.',
+    'When you win, win big; when you lose, lose small.',
+    '30% analysis, 70% psychology.',
+    'We sell winners early and hold losers long. Which one are you doing?',
+    'Booking a winner too early is also a loss.',
+    'Chala toh kya, nahi chala toh kya. Do not assume success.',
+    'Trading more usually earns less. Count setups, not trades.',
+    'There is no half run in cricket.',
+    'Mere paas setups hain, kya mere paas patience hai?',
+    'A bad decision can still win. Judge the process, not the result.',
+    'Stop loss is a retreat, not a defeat.',
+    'Market jo dega mujhe manzoor.',
+    'The urge to win it back is strongest right after a loss. Pause there.',
+    'Accidental gains are never good; it’s like a lottery.',
+    'Be like a sniper. Be like a crocodile.',
+    'After a winning streak, confidence grows faster than skill.',
+    'Chala toh acha, nahi chala toh bhi acha. Do not assume success.',
+    'Mila toh theek, nahi mila toh theek.',
+    'The market doesn’t know your entry price.',
+    'Kahan nahi jayega, kahan tak jayega.',
+    'Bandook bhi hamari, goli bhi hamari, waqt bhi hamara hoga.',
+    'We look for news that agrees with our trade. Look for what doesn’t.',
+    'Accept every outcome with a smile.',
+    'If you can’t explain the trade in one line, skip it.'
+  ];
+  var MIND_LINES_PER_DAY = 3;
+  var TICKER_PX_PER_SECOND = 30; // lower = slower
+
+  function todaysMindLines(){
+    var now = new Date();
+    var day = Math.floor((now - now.getTimezoneOffset() * 60000) / 86400000);
+    var out = [];
+    var loginLine = document.getElementById('loginLine').textContent; // don't repeat today's login line
+    for(var i = 0; i < MIND_LINES.length && out.length < MIND_LINES_PER_DAY; i++){
+      var line = MIND_LINES[(day * MIND_LINES_PER_DAY + i) % MIND_LINES.length];
+      if(line !== loginLine) out.push(line);
+    }
+    return out;
+  }
+  // Keeps the reading speed the same however long the text is.
+  function setTickerSpeed(){
+    var track = document.getElementById('tickerTrack');
+    if(track.scrollWidth) track.style.animationDuration = Math.round(track.scrollWidth / 2 / TICKER_PX_PER_SECOND) + 's';
   }
 
   function showTab(name){
