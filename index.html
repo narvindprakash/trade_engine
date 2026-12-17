@@ -598,7 +598,7 @@
               <div class="field"><label>Exit date</label><input type="date" id="f_exitdate_inline"></div>
               <div class="field"><label>Exit price</label><input type="number" id="f_exitprice_inline" oninput="calcInlinePnl()"></div>
               <div class="field"><label>Brokerage &amp; taxes</label><input type="number" id="f_brok_inline" oninput="calcInlinePnl()"></div>
-              <div class="field span3"><label>Did you follow your rules? (Profit/loss type)</label><select id="f_pltype"><option value="">Not tagged</option><option>Rule-based Win</option><option>Rule-based Loss</option><option>Impulsive Win</option><option>Impulsive Loss</option></select></div>
+              <div class="field span3"><label>Did you follow your rules? (Profit/loss type)</label><select id="f_pltype"><option value="">Not tagged</option><option>Good Profit</option><option>Good Loss</option><option>Bad Profit</option><option>Bad Loss</option></select></div>
             </div>
             <div class="pnl-preview" style="margin-top:10px;">
               <div><div class="label">Live net P&amp;L preview</div></div>
@@ -632,7 +632,7 @@
             <div class="field"><label>Exit date</label><input type="date" id="c_exitdate" oninput="calcClosePnl()"></div>
             <div class="field"><label>Exit price</label><input type="number" id="c_exitprice" oninput="calcClosePnl()"></div>
             <div class="field"><label>Brokerage &amp; taxes</label><input type="number" id="c_brok" value="150" oninput="calcClosePnl()"></div>
-            <div class="field"><label>Profit/loss type</label><select id="c_pltype"><option value="">Not tagged</option><option>Rule-based Win</option><option>Rule-based Loss</option><option>Impulsive Win</option><option>Impulsive Loss</option></select></div>
+            <div class="field"><label>Profit/loss type</label><select id="c_pltype"><option value="">Not tagged</option><option>Good Profit</option><option>Good Loss</option><option>Bad Profit</option><option>Bad Loss</option></select></div>
             <div class="field span2"><label>Lessons learned</label><input type="text" id="c_lessons" placeholder="What worked or what to fix next time"></div>
           </div>
 
@@ -994,7 +994,9 @@
   function count_(n){ return n + (n === 1 ? ' trade' : ' trades'); }
   function ruleTag_(r){
     var t = String(r.Profit_Loss_Type || '').trim().toLowerCase();
-    return t.indexOf('rule') === 0 ? 'Rule-based' : t.indexOf('impulsive') === 0 ? 'Impulsive' : 'Not tagged';
+    // Older trades say Rule-based Win/Loss or Impulsive Win/Loss: the same four tags under their earlier names.
+    var m = /^(good|rule-based|bad|impulsive) (profit|win|loss)$/.exec(t);
+    return m ? (/^(good|rule)/.test(m[1]) ? 'Good ' : 'Bad ') + (m[2] === 'loss' ? 'Loss' : 'Profit') : 'Not tagged';
   }
 
   // ---------- SMALL HTML BUILDERS ----------
@@ -1106,7 +1108,7 @@
     }
     setHtml_('segBars', bars_(segItems(month)));
 
-    setHtml_('rulesTable', table_(['', '>Trades', '>Win rate', '>Net P&amp;L'], ['Rule-based', 'Impulsive', 'Not tagged'].map(function(tag){
+    setHtml_('rulesTable', table_(['', '>Trades', '>Win rate', '>Net P&amp;L'], ['Good Profit', 'Good Loss', 'Bad Profit', 'Bad Loss', 'Not tagged'].map(function(tag){
       var t = stats_(month.filter(function(r){ return ruleTag_(r) === tag; }));
       if(tag === 'Not tagged'){
         if(!t.n) return null;
