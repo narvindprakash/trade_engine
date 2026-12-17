@@ -495,7 +495,7 @@
         <tbody id="weeklyBody"></tbody>
       </table>
       <button class="edit-btn" type="button" onclick="addTradePlanRow()" style="margin-top:10px;">+ ADD ROW</button>
-      <div class="form-note">Lot_Size auto-fills when you change Instrument, but you can override it. Target_Money recalculates as you type, and matches the formula in the Trade_Plan sheet. Deleting a row removes it from the sheet immediately.</div>
+      <div class="form-note">Instruments and lot sizes come from the Config sheet. Lot_Size auto-fills when you change Instrument, but you can override it; clear it and save to go back to the Config lot size. Target_Money recalculates as you type, and matches the formula in the Trade_Plan sheet. Deleting a row removes it from the sheet immediately.</div>
       <button class="submit-btn" type="button" onclick="saveTradePlan()">SAVE CHANGES</button>
       <span class="form-note" id="weeklySavedNote" style="margin-left:12px; display:inline-block;"></span>
     </div>
@@ -824,6 +824,7 @@
   var configInstruments = [];
   var instrumentTypeMap = {}; // Instrument_Name -> Instrument_Type (Index/Commodities/Stocks)
   var sortedInstrumentNames = []; // longest-first, for prefix matching
+  var configLots = {}; // Instrument_Name -> Lot_Size, in sheet order. First match wins, like the Trade_Plan lookup formula
 
   function fetchConfigData(){
     if(!idToken) return Promise.resolve();
@@ -833,10 +834,14 @@
         if(data.error){ onLoadError('Config', data.error); return; }
         configInstruments = data || [];
         instrumentTypeMap = {};
+        configLots = {};
         configInstruments.forEach(function(row){
-          if(row.Instrument_Name) instrumentTypeMap[row.Instrument_Name] = row.Instrument_Type;
+          if(!row.Instrument_Name) return;
+          instrumentTypeMap[row.Instrument_Name] = row.Instrument_Type;
+          if(!(row.Instrument_Name in configLots)) configLots[row.Instrument_Name] = row.Lot_Size;
         });
         sortedInstrumentNames = Object.keys(instrumentTypeMap).sort(function(a,b){ return b.length - a.length; });
+        buildWeeklyTable(); // the Trade Plan dropdown lists Config's instruments
       });
   }
 
@@ -1272,7 +1277,9 @@
     }
   }
 
-  var INSTRUMENT_LOTS = {NIFTY:75, BANKNIFTY:30, NATGASMINI:250, SILVERMIC:5, RELIANCE:1, TCS:1, HDFCBANK:1, INFY:1};
+  // Each row holds what its inputs show, plus:
+  //   dirty   - changed since it was loaded; only these rows are saved
+  //   lotMode - 'keep' (leave the sheet's Lot_Size alone), 'auto' (use the Config lookup) or 'value' (typed here)
   var tradePlanRows = [];
   var tradePlanRowMeta = [];
 
@@ -1283,7 +1290,7 @@
       .then(function(data){
         if(data.error){ onLoadError('Trade Plan', data.error); return; }
         tradePlanRows = (data || []).map(function(r){
-          return { month: r.Month, week: r.Week_Number, instrument: r.Instrument_Name, points: r.Target_Points, lot: r.Lot_Size };
+          return { month: r.Month, week: r.Week_Number, instrument: r.Instrument_Name, points: r.Target_Points, lot: r.Lot_Size, lotMode: 'keep', dirty: false };
         });
         tradePlanRowMeta = (data || []).map(function(r){ return r.__row; });
         buildWeeklyTable();
@@ -1291,27 +1298,55 @@
       });
   }
 
+  function escAttr_(v){
+    return String(v === undefined || v === null ? '' : v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+  }
+  // A stored value missing from the list is added to it, so it is never shown (or saved) as something else.
+  function planOptions_(list, current){
+    var cur = String(current === undefined || current === null ? '' : current);
+    var match = list.find(function(v){ return v.toLowerCase() === cur.toLowerCase(); });
+    var all = match === undefined ? [cur].concat(list) : list;
+    return all.map(function(v){
+      return '<option' + (v === (match === undefined ? cur : match) ? ' selected' : '') + '>' + escAttr_(v) + '</option>';
+    }).join('');
+  }
   function buildWeeklyTable(){
     var body = document.getElementById('weeklyBody');
     body.innerHTML = '';
-    var instrOptions = Object.keys(INSTRUMENT_LOTS).map(function(k){ return '<option>' + k + '</option>'; }).join('');
+    var instruments = Object.keys(configLots);
     tradePlanRows.forEach(function(r, i){
       var tr = document.createElement('tr');
       tr.innerHTML =
-        '<td><input type="text" class="wk-month" data-i="' + i + '" value="' + r.month + '" oninput="recalcWeekly()"></td>' +
-        '<td><select class="wk-week" data-i="' + i + '" onchange="recalcWeekly()"><option ' + (r.week==='WK-1'?'selected':'') + '>WK-1</option><option ' + (r.week==='WK-2'?'selected':'') + '>WK-2</option><option ' + (r.week==='WK-3'?'selected':'') + '>WK-3</option><option ' + (r.week==='WK-4'?'selected':'') + '>WK-4</option></select></td>' +
-        '<td><select class="wk-instr" data-i="' + i + '" onchange="onInstrumentChange(' + i + ')">' + instrOptions.replace('>' + r.instrument + '<', ' selected>' + r.instrument + '<') + '</select></td>' +
-        '<td><input type="number" class="wk-points" data-i="' + i + '" value="' + r.points + '" oninput="recalcWeekly()"></td>' +
-        '<td><input type="number" class="wk-lot" data-i="' + i + '" value="' + r.lot + '" oninput="recalcWeekly()"></td>' +
+        '<td><input type="text" class="wk-month" value="' + escAttr_(r.month) + '" oninput="onPlanEdit(' + i + ', \'month\', this.value)"></td>' +
+        '<td><select class="wk-week" onchange="onPlanEdit(' + i + ', \'week\', this.value)">' + planOptions_(['WK-1','WK-2','WK-3','WK-4','WK-5'], r.week) + '</select></td>' +
+        '<td><select class="wk-instr" onchange="onPlanEdit(' + i + ', \'instrument\', this.value)">' + planOptions_(instruments, r.instrument) + '</select></td>' +
+        '<td><input type="number" class="wk-points" value="' + escAttr_(r.points) + '" oninput="onPlanEdit(' + i + ', \'points\', this.value)"></td>' +
+        '<td><input type="number" class="wk-lot" value="' + escAttr_(r.lot) + '" oninput="onPlanEdit(' + i + ', \'lot\', this.value)"></td>' +
         '<td class="readout" id="wk-money-' + i + '">—</td>' +
         '<td><button class="edit-btn" onclick="deleteTradePlanRow(' + i + ')">DELETE</button></td>';
       body.appendChild(tr);
     });
     recalcWeekly();
   }
+  function configLot_(instrument){
+    var lot = configLots[instrument];
+    return lot === undefined || lot === null ? '' : lot;
+  }
+  function onPlanEdit(i, field, value){
+    var r = tradePlanRows[i];
+    r[field] = value;
+    r.dirty = true;
+    if(field === 'instrument'){
+      r.lot = configLot_(value);
+      r.lotMode = 'auto';
+      document.querySelectorAll('.wk-lot')[i].value = r.lot;
+    }
+    if(field === 'lot') r.lotMode = value === '' ? 'auto' : 'value';
+    recalcWeekly();
+  }
   function addTradePlanRow(){
-    var firstInstr = Object.keys(INSTRUMENT_LOTS)[0];
-    tradePlanRows.push({ month: '', week: 'WK-1', instrument: firstInstr, points: 0, lot: INSTRUMENT_LOTS[firstInstr] });
+    var firstInstr = Object.keys(configLots)[0] || '';
+    tradePlanRows.push({ month: '', week: 'WK-1', instrument: firstInstr, points: 0, lot: configLot_(firstInstr), lotMode: 'auto', dirty: true });
     tradePlanRowMeta.push(null); // null = not yet saved to the sheet
     buildWeeklyTable();
   }
@@ -1330,37 +1365,28 @@
       fetchTradePlanData();
     });
   }
-  function onInstrumentChange(i){
-    var sel = document.querySelectorAll('.wk-instr')[i];
-    var lotIn = document.querySelectorAll('.wk-lot')[i];
-    lotIn.value = INSTRUMENT_LOTS[sel.value] || lotIn.value;
-    recalcWeekly();
-  }
   function recalcWeekly(){
-    var pointsIns = document.querySelectorAll('.wk-points');
-    var lotIns = document.querySelectorAll('.wk-lot');
-    pointsIns.forEach(function(inp, i){
-      var pts = parseFloat(inp.value) || 0;
-      var lot = parseFloat(lotIns[i].value) || 0;
-      document.getElementById('wk-money-' + i).textContent = '₹' + Math.round(pts * lot).toLocaleString('en-IN');
+    tradePlanRows.forEach(function(r, i){
+      var money = (parseFloat(r.points) || 0) * (parseFloat(r.lot) || 0);
+      document.getElementById('wk-money-' + i).textContent = '₹' + Math.round(money).toLocaleString('en-IN');
     });
   }
   function saveTradePlan(){
     var note = document.getElementById('weeklySavedNote');
     if(!idToken){ note.textContent = 'Sign in with Google first.'; note.style.color = 'var(--loss)'; return; }
 
-    var monthIns = document.querySelectorAll('.wk-month');
-    var weekIns = document.querySelectorAll('.wk-week');
-    var instrIns = document.querySelectorAll('.wk-instr');
-    var pointsIns = document.querySelectorAll('.wk-points');
-    var lotIns = document.querySelectorAll('.wk-lot');
-    var rows = tradePlanRows.map(function(r, i){
-      return {
+    var rows = [];
+    tradePlanRows.forEach(function(r, i){
+      if(!r.dirty) return;
+      var lot = parseFloat(r.lotMode === 'auto' ? configLot_(r.instrument) : r.lot);
+      rows.push({
         __row: tradePlanRowMeta[i],
-        month: monthIns[i].value, week: weekIns[i].value, instrument: instrIns[i].value,
-        targetPoints: parseFloat(pointsIns[i].value) || 0, lotSize: parseFloat(lotIns[i].value) || 0
-      };
+        month: r.month, week: r.week, instrument: r.instrument,
+        targetPoints: parseFloat(r.points) || 0, lotSize: isNaN(lot) ? '' : lot, lotMode: r.lotMode
+      });
     });
+    if(!rows.length){ note.textContent = 'No changes to save.'; note.style.color = ''; return; }
+    if(rows.some(function(r){ return !r.instrument; })){ note.textContent = 'Pick an instrument for every row first.'; note.style.color = 'var(--loss)'; return; }
 
     note.textContent = 'Saving…';
     note.style.color = '';
@@ -1408,7 +1434,10 @@
     'var resolvedSegment = "", resolvedInstrumentName = "", resolvedStrategyType = "";',
     '',
     'function setSelectByText(id, text){ var sel = document.getElementById(id); if(!sel || !text) return; for(var i=0;i<sel.options.length;i++){ if(sel.options[i].text === text){ sel.selectedIndex = i; return; } } }',
-    'function fmtDateForInput(d){ if(!d) return ""; var dt = new Date(d); if(isNaN(dt)) return ""; return dt.toISOString().slice(0,10); }',
+    '// Local calendar date. toISOString() alone is UTC, which is the previous day for midnight IST.',
+    'function fmtDateForInput(d){ if(!d) return ""; var dt = new Date(d); if(isNaN(dt)) return ""; return new Date(dt - dt.getTimezoneOffset()*60000).toISOString().slice(0,10); }',
+    'function fmtTimeForInput(t){ var m = /^(\\d{1,2}):(\\d{2})/.exec(String(t || "")); return m ? ("0" + m[1]).slice(-2) + ":" + m[2] : ""; }',
+    'function setSelectOrAdd(id, text){ if(!text) return; setSelectByText(id, text); var sel = document.getElementById(id); if(sel.options[sel.selectedIndex].text !== text){ sel.add(new Option(text, text)); sel.value = text; } }',
     '',
     'function onInstrumentTradedInput(){',
     '  var val = document.getElementById("f_instrumenttraded").value;',
@@ -1454,27 +1483,43 @@
     '  el.className = "value " + (net>=0?"up":"down");',
     '}',
     '',
+    'var ORIGINAL = null; // the edit form as it opened, to save only what changed',
     'function applyPrefill(){',
     '  if(!PREFILL) return;',
     '  document.getElementById("f_entrydate").value = fmtDateForInput(PREFILL.Entry_Date);',
-    '  document.getElementById("f_entrytime").value = PREFILL.Entry_Time || "";',
-    '  document.getElementById("f_instrumenttraded").value = PREFILL.Instrument_Traded || "";',
+    '  document.getElementById("f_entrytime").value = fmtTimeForInput(PREFILL.Entry_Time);',
+    '  document.getElementById("f_instrumenttraded").value = PREFILL.Instrument_Traded || PREFILL.Instrument_Name || "";',
     '  setDirection(PREFILL.Direction === "Short" ? "Short" : "Long");',
-    '  onInstrumentTradedInput();',
-    '  setSelectByText("f_wavetf", PREFILL.Wave_TF);',
+    '  if(!resolvedSegment){',
+    '    setSelectOrAdd("f_segment", PREFILL.Segment);',
+    '    document.getElementById("f_instrument").value = PREFILL.Instrument_Name || "";',
+    '    setSelectOrAdd("f_strategytype_manual", PREFILL.Strategy_Type);',
+    '  }',
+    '  setSelectOrAdd("f_wavetf", PREFILL.Wave_TF);',
     '  document.getElementById("f_context").value = PREFILL.Context || "";',
     '  document.getElementById("f_entry").value = PREFILL.Entry_Price || "";',
     '  document.getElementById("f_sl").value = PREFILL.Stop_Loss || "";',
     '  document.getElementById("f_target").value = PREFILL.Target_Price || "";',
     '  document.getElementById("f_qty").value = PREFILL.Quantity || "";',
     '  document.getElementById("f_margin").value = PREFILL.Margin_Used || "";',
-    '  setSelectByText("f_broker", PREFILL.Broker);',
-    '  setSelectByText("f_emotions", PREFILL.Emotions_Check);',
+    '  setSelectOrAdd("f_broker", PREFILL.Broker);',
+    '  setSelectOrAdd("f_emotions", PREFILL.Emotions_Check);',
     '  document.getElementById("f_charturl").value = PREFILL.Chart_Link || "";',
     '  updateMaxRiskNote();',
     '  var btn = document.querySelector("#singleEntryPane .submit-btn");',
     '  if(btn) btn.textContent = "SAVE CHANGES \u2192";',
-    '  document.getElementById("newTradeStatus").textContent = "Editing " + PREFILL.Trade_ID + ". Only entry-side details are edited here \u2014 exit info is handled from Close Open Trade.";',
+    '  if(opener.isClosedRow_(PREFILL)){',
+    '    var box = document.getElementById("f_alreadyclosed");',
+    '    box.checked = true; box.disabled = true;',
+    '    box.parentNode.lastChild.textContent = " Exit details (this trade is closed)";',
+    '    document.getElementById("f_exitdate_inline").value = fmtDateForInput(PREFILL.Exit_Date);',
+    '    document.getElementById("f_exitprice_inline").value = PREFILL.Exit_Price;',
+    '    document.getElementById("f_brok_inline").value = PREFILL.Brokerage_Taxes;',
+    '    toggleAlreadyClosed();',
+    '  }',
+    '  document.querySelector("#inlineExitFields .pnl-preview").style.display = "none"; // it ignores lot size; the sheet works out the real P&L',
+    '  document.getElementById("newTradeStatus").textContent = "Editing " + PREFILL.Trade_ID + ". Only the fields you change are saved.";',
+    '  ORIGINAL = mapToHeaderFields(buildNewTradePayload());',
     '}',
     '',
     'function buildNewTradePayload(){',
@@ -1515,22 +1560,38 @@
     '  return p;',
     '}',
     'function mapToHeaderFields(p){',
-    '  return {',
+    '  var f = {',
     '    Entry_Date: p.entryDate, Entry_Time: p.entryTime, Segment: p.segment, Instrument_Name: p.instrument,',
     '    Instrument_Traded: p.instrumentTraded, Strategy_Type: p.strategyType, Direction: p.direction, Wave_TF: p.waveTf,',
     '    Entry_Price: p.entryPrice, Stop_Loss: p.stopLoss, Target_Price: p.targetPrice, Quantity: p.quantity,',
     '    Margin_Used: p.marginUsed, Broker: p.broker, Emotions_Check: p.emotions,',
-    '    Context: p.context, Notes: p.notes, Chart_Link: p.chartUrl',
+    '    Context: p.context, Chart_Link: p.chartUrl',
     '  };',
+    '  if(p.exitDate !== undefined){ f.Exit_Date = p.exitDate; f.Exit_Price = p.exitPrice; f.Brokerage_Taxes = p.brokerage; }',
+    '  return f;',
+    '}',
+    'function changedFields(now){',
+    '  var out = {};',
+    '  Object.keys(now).forEach(function(k){ if(now[k] !== ORIGINAL[k]) out[k] = now[k]; });',
+    '  if("Instrument_Traded" in out || "Direction" in out){',
+    '    ["Segment", "Instrument_Name", "Strategy_Type"].forEach(function(k){ out[k] = now[k]; });',
+    '  }',
+    '  return out;',
     '}',
     'function submitNewTrade(){',
     '  var status = document.getElementById("newTradeStatus");',
     '  var payload = buildNewTradePayload();',
     '  if(!payload.entryDate || !payload.instrumentTraded){ status.textContent = "Entry date and Instrument traded are required."; status.style.color = "var(--loss)"; return; }',
     '  if(!payload.segment || !payload.instrument){ status.textContent = "Couldn\'t resolve Segment/Instrument \u2014 fill the manual fallback fields."; status.style.color = "var(--loss)"; return; }',
-    '  status.textContent = "Saving\u2026"; status.style.color = "";',
     '  var action = PREFILL ? "editTrade" : "newTrade";',
-    '  var body = PREFILL ? { tradeId: PREFILL.Trade_ID, fields: mapToHeaderFields(payload) } : payload;',
+    '  var body = payload;',
+    '  if(PREFILL){',
+    '    var fields = changedFields(mapToHeaderFields(payload));',
+    '    if(!Object.keys(fields).length){ status.textContent = "No changes to save."; status.style.color = ""; return; }',
+    '    if(("Exit_Date" in fields || "Exit_Price" in fields || "Brokerage_Taxes" in fields) && (!payload.exitDate || document.getElementById("f_exitprice_inline").value === "")){ status.textContent = "Exit date and Exit price are both required."; status.style.color = "var(--loss)"; return; }',
+    '    body = { tradeId: PREFILL.Trade_ID, fields: fields };',
+    '  }',
+    '  status.textContent = "Saving\u2026"; status.style.color = "";',
     '  console.log("submitNewTrade", action, body);',
     '  opener.postAction(action, body).then(function(res){',
     '    console.log("submitNewTrade response", res);',
@@ -1683,7 +1744,7 @@
     '});',
     '',
     'renderOpenTrades();',
-    'if(!PREFILL){ var _now = new Date(); document.getElementById("f_entrydate").value = _now.toISOString().slice(0,10); document.getElementById("f_entrytime").value = _now.toTimeString().slice(0,5); }',
+    'if(!PREFILL){ var _now = new Date(); document.getElementById("f_entrydate").value = fmtDateForInput(_now); document.getElementById("f_entrytime").value = _now.toTimeString().slice(0,5); }',
     'applyPrefill();'
   ].join('\n');
 
