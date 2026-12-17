@@ -12,8 +12,8 @@
     --bg-base:#0A0E13; --bg-panel:#121821; --bg-panel-alt:#161E28;
     --border:#232C38; --border-strong:#33404F;
     --accent:#D9A44E; --accent-dim:#7A5F30;
-    --profit:#33D69A; --profit-dim:#123328;
-    --loss:#F0555F; --loss-dim:#331519;
+    --profit:#33D69A; --profit-dim:#123328; --profit-ink:#33D69A;
+    --loss:#F0555F; --loss-dim:#331519; --loss-ink:#FF7B84; --accent-ink:var(--accent);
     --text-primary:#E8ECF1; --text-secondary:#8C97A6; --text-muted:#57616F;
     --mono:'IBM Plex Mono', ui-monospace, monospace; --display:'Space Grotesk', sans-serif;
   }
@@ -21,8 +21,8 @@
     --bg-base:#EEF0F3; --bg-panel:#FFFFFF; --bg-panel-alt:#F5F6F8;
     --border:#DDE1E6; --border-strong:#C3C9D1;
     --accent:#B5792E; --accent-dim:#D9C09A;
-    --profit:#189367; --profit-dim:#E3F7EE;
-    --loss:#D93A44; --loss-dim:#FBE7E8;
+    --profit:#189367; --profit-dim:#DDF1E7; --profit-ink:#0F7048;
+    --loss:#D93A44; --loss-dim:#FBE1E3; --loss-ink:#B92832; --accent-ink:#8A5516;
     --text-primary:#1B222B; --text-secondary:#5B6472; --text-muted:#8B94A1;
   }
   *{box-sizing:border-box;}
@@ -84,13 +84,13 @@
   .ticker-item{font-size:12px; color:var(--text-secondary); padding:0 40px; display:flex; gap:6px; align-items:center;}
   .ticker-item b{color:var(--text-primary); font-weight:500;}
   .ticker-item.mind{font:400 17px/20px 'Kalam',cursive; color:var(--accent);}
-  .up{color:var(--profit);} .down{color:var(--loss);}
+  .up{color:var(--profit-ink);} .down{color:var(--loss-ink);}
 
   .navbar{display:flex; align-items:center; justify-content:space-between; margin-bottom:18px; flex-wrap:wrap; gap:10px;}
   .tabs{display:flex; gap:6px; position:relative;}
   .tab{font-family:var(--mono); font-size:12px; letter-spacing:0.5px; color:var(--text-secondary); background:var(--bg-panel); border:1px solid var(--border); border-radius:4px; padding:9px 16px; cursor:pointer;}
   .tab:hover{border-color:var(--border-strong); color:var(--text-primary);}
-  .tab.active{color:var(--accent); border-color:var(--accent-dim); background:rgba(217,164,78,0.06);}
+  .tab.active{color:var(--accent-ink); border-color:var(--accent); background:linear-gradient(rgba(217,164,78,0.12),rgba(217,164,78,0.12)),var(--bg-panel);}
   .more-wrap{position:relative;}
   .more-menu{position:absolute; top:calc(100% + 6px); left:0; background:var(--bg-panel); border:1px solid var(--border-strong); border-radius:6px; padding:6px; display:none; min-width:170px; z-index:40; box-shadow:0 8px 20px rgba(0,0,0,0.35);}
   .more-menu.open{display:block;}
@@ -102,7 +102,7 @@
 
   .stat-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px;}
   .stat-card{background:var(--bg-panel); border:1px solid var(--border); border-radius:6px; padding:14px 16px;}
-  .stat-label{font-size:11px; color:var(--text-muted); letter-spacing:0.6px; text-transform:uppercase; margin-bottom:8px;}
+  .stat-label{font-size:11px; color:var(--text-secondary); letter-spacing:0.6px; text-transform:uppercase; margin-bottom:8px;}
   .stat-value{font-family:var(--mono); font-size:22px; font-weight:600; color:var(--text-primary);}
   .stat-sub{font-size:11px; color:var(--text-secondary); margin-top:4px;}
 
@@ -111,15 +111,6 @@
   .panel-title .badge{font-family:var(--mono); font-size:10px; color:var(--text-muted); font-weight:400; letter-spacing:0.4px; border:1px solid var(--border); padding:2px 8px; border-radius:3px;}
   .panel-title-right{display:flex; align-items:center; gap:8px;}
 
-  .info-wrap{position:relative; display:inline-flex;}
-  .info-icon{width:16px; height:16px; border-radius:50%; border:1px solid var(--text-muted); color:var(--text-muted); background:none; font-family:var(--mono); font-size:10px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0;}
-  .info-icon:hover{border-color:var(--accent); color:var(--accent);}
-  .info-icon.active{border-color:var(--accent); color:var(--accent); background:rgba(217,164,78,0.1);}
-  .info-popover{position:absolute; top:22px; right:0; width:250px; background:var(--bg-panel); border:1px solid var(--border-strong); border-radius:6px; padding:10px 12px; font-size:11px; line-height:1.5; color:var(--text-secondary); box-shadow:0 8px 20px rgba(0,0,0,0.35); z-index:30; display:none;}
-  .info-popover.open{display:block;}
-  .info-popover::before{content:''; position:absolute; top:-5px; right:5px; width:9px; height:9px; background:var(--bg-panel); border-left:1px solid var(--border-strong); border-top:1px solid var(--border-strong); transform:rotate(45deg);}
-
-  .grid-2{display:grid; grid-template-columns:1.4fr 1fr; gap:12px;}
   .grid-2b{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
 
   table{width:100%; border-collapse:collapse; font-size:12px;}
@@ -131,10 +122,6 @@
 
   .filter-bar{display:flex; gap:10px; margin-bottom:16px; flex-wrap:wrap;}
   select, input{background:var(--bg-panel-alt); color:var(--text-primary); border:1px solid var(--border-strong); border-radius:4px; padding:8px 10px; font-family:var(--mono); font-size:12px;}
-  .metric-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border:1px solid var(--border); border-radius:6px; overflow:hidden; margin-bottom:12px;}
-  .metric-cell{background:var(--bg-panel); padding:14px;}
-  .metric-cell .stat-label{margin-bottom:6px;} .metric-cell .stat-value{font-size:17px;}
-
   .progress-row{display:flex; align-items:center; gap:10px; margin-bottom:12px; font-size:12px;}
   .progress-row .name{width:110px; color:var(--text-secondary); flex-shrink:0;}
   .progress-track{flex:1; height:8px; background:var(--bg-panel-alt); border:1px solid var(--border); border-radius:4px; overflow:hidden;}
@@ -223,10 +210,68 @@
 
   @media (max-width:800px){
     .stat-grid{grid-template-columns:repeat(2,1fr);}
-    .grid-2, .grid-2b{grid-template-columns:1fr;}
-    .metric-grid{grid-template-columns:repeat(2,1fr);}
+    .grid-2b{grid-template-columns:1fr; gap:0;}
     .form-grid{grid-template-columns:1fr;}
     .field.span2, .field.span3{grid-column:span 1;}
+  }
+  /* ---------- Dashboard and Reports ---------- */
+  .money-toggle{display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:12px; color:var(--text-secondary);}
+  .money-toggle[hidden]{display:none;}
+  .money-toggle > span{margin-right:4px;}
+  .panel-title .scope{font-family:var(--mono); font-size:12px; font-weight:400; letter-spacing:0; color:var(--text-secondary);}
+  .stat-value.up{color:var(--profit-ink);} .stat-value.down{color:var(--loss-ink);}
+  .wrap{padding-bottom:64px;} /* keeps the Add trade button off the last row */
+  .data-warning{border:1px solid var(--loss); background:var(--loss-dim); color:var(--loss-ink); border-radius:6px; padding:10px 14px; margin-bottom:12px; font-size:12px;}
+  .cells{display:grid; gap:1px; background:var(--border); border:1px solid var(--border); border-radius:6px; overflow:hidden;}
+  .cells-5{grid-template-columns:repeat(5,1fr);} .cells-4{grid-template-columns:repeat(4,1fr);} .cells-3{grid-template-columns:repeat(3,1fr);}
+  .cell{background:var(--bg-panel); padding:14px; min-width:0;}
+  .cell .stat-value{font-size:19px;} .cells-4 .stat-value, .cells-3 .stat-value{font-size:16px;}
+  .dash-split{display:grid; grid-template-columns:minmax(0,1.4fr) minmax(0,1fr); gap:12px; margin-bottom:12px;}
+  .dash-split .panel{margin-bottom:0;}
+  .dash-side{display:flex; flex-direction:column; gap:12px;} .dash-side > .panel:last-child{flex:1;}
+  .run-chart{position:relative; height:270px;}
+  .run-chart svg{display:block; overflow:visible;}
+  .run-chart text{font:12px var(--mono); fill:var(--text-secondary);}
+  .run-note{font-size:12px; color:var(--text-secondary); margin:6px 0 14px;}
+  .run-tip{position:absolute; top:0; pointer-events:none; background:var(--bg-panel); border:1px solid var(--border-strong); border-radius:4px; padding:6px 10px; font-size:12px; white-space:nowrap; box-shadow:0 4px 12px rgba(0,0,0,0.15);}
+  .bar-row{display:grid; grid-template-columns:90px minmax(0,1fr) 96px; align-items:center; gap:12px; padding:8px 0; font-size:12px;}
+  .bar-track{height:16px; background:var(--bg-panel-alt); border-radius:2px; overflow:hidden;}
+  .bar-fill{height:100%; min-width:2px; border-radius:2px;}
+  .bar-fill.up{background:var(--profit);} .bar-fill.down{background:var(--loss);}
+  .bar-row .val{text-align:right; font-weight:600;}
+  .table-scroll{overflow-x:auto;}
+  .num-table th{text-transform:none; font-size:11px; letter-spacing:0; color:var(--text-secondary); white-space:nowrap;}
+  .num-table td{color:var(--text-primary); padding:10px 8px; white-space:nowrap;}
+  .num-table td.up{color:var(--profit-ink);} .num-table td.down{color:var(--loss-ink);}
+  .num-table .n{text-align:right;}
+  .num-table tfoot td{font-weight:600; border-top:2px solid var(--border-strong);}
+  .link-btn{background:none; border:0; padding:0; font:inherit; color:var(--accent-ink); text-decoration:underline; text-underline-offset:3px; cursor:pointer;}
+  .cal{display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:6px; min-width:560px; font-size:11px; color:var(--text-secondary);}
+  .cal-head{padding:0 4px;}
+  .cal-day{min-height:64px; padding:6px 8px; border-radius:4px; background:var(--bg-panel-alt);}
+  .cal-day.up{background:var(--profit-dim);} .cal-day.down{background:var(--loss-dim);}
+  .cal-day.today{outline:2px solid var(--accent);}
+  .cal-day, .cal-week{color:var(--text-secondary);}
+  .cal b{display:block; font-size:13px; font-weight:600; color:var(--text-primary);}
+  .cal b.up{color:var(--profit-ink);} .cal b.down{color:var(--loss-ink);}
+  .cal-week{align-self:center; padding:0 4px;}
+  .report{display:none;} .report.active{display:block;}
+  .report-bar{margin-bottom:12px;} .pills{margin-bottom:12px; flex-wrap:wrap;}
+  .filters{display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--text-secondary);}
+  .side-total{font-size:28px; font-weight:600; line-height:1.3;}
+  .side-sub{font-size:12px; color:var(--text-secondary); margin-bottom:14px;}
+  .tab:focus-visible, .link-btn:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
+  .submit-btn:disabled{opacity:.5; cursor:not-allowed;}
+  .preview-scroll.tall{max-height:380px; overflow:auto;}
+  .preview-scroll.tall th{position:sticky; top:0; background:var(--bg-panel);}
+  @media (max-width:800px){
+    .dash-split{grid-template-columns:minmax(0,1fr);}
+    .cells-5, .cells-4{grid-template-columns:repeat(2,1fr);}
+    .cells-5 .cell:last-child{grid-column:span 2;}
+  }
+  @media (max-width:480px){
+    .cell{padding:10px;} .cells-3 .stat-value{font-size:14px;}
+    .bar-row{grid-template-columns:78px minmax(0,1fr) 78px; gap:8px;}
   }
 </style>
 <style id="loginStyles">
@@ -348,10 +393,10 @@
 
   <div class="navbar">
     <div class="tabs">
-      <div class="tab active" data-tab="dashboard" onclick="showTab('dashboard')">[ DASHBOARD ]</div>
-      <div class="tab" data-tab="reports" onclick="showTab('reports')">[ REPORTS ]</div>
+      <button type="button" class="tab active" data-tab="dashboard" onclick="showTab('dashboard')">Dashboard</button>
+      <button type="button" class="tab" data-tab="reports" onclick="showTab('reports')">Reports</button>
       <div class="more-wrap">
-        <div class="tab" onclick="toggleMoreMenu()">[ MORE ▾ ]</div>
+        <button type="button" class="tab" onclick="toggleMoreMenu()">More ▾</button>
         <div class="more-menu" id="moreMenu">
           <div class="more-item" data-tab="capital" onclick="showTab('capital'); toggleMoreMenu()">Capital Allocation</div>
           <div class="more-item" data-tab="roadmap" onclick="showTab('roadmap'); toggleMoreMenu()">Roadmap</div>
@@ -360,83 +405,73 @@
         </div>
       </div>
     </div>
+    <div class="money-toggle" id="moneyToggle">
+      <span>Show money as</span>
+      <button type="button" class="tab" data-money="amount" aria-pressed="false" onclick="setMoneyMode('amount')">₹ amount</button>
+      <button type="button" class="tab" data-money="pct" aria-pressed="false" onclick="setMoneyMode('pct')">% of capital</button>
+      <button type="button" class="tab active" data-money="hide" aria-pressed="true" onclick="setMoneyMode('hide')">Hide</button>
+    </div>
   </div>
 
   <div class="view active" id="view-dashboard">
-    <div class="stat-grid">
-      <div class="stat-card"><div class="stat-label">Current Capital</div><div class="stat-value" id="statCapitalValue">—</div><div class="stat-sub" id="statCapitalSub"></div></div>
-      <div class="stat-card"><div class="stat-label">Journey to 1 Cr</div><div class="stat-value" id="statGoalValue">—</div><div class="stat-sub" id="statGoalSub"></div></div>
-      <div class="stat-card"><div class="stat-label">Month P&amp;L vs Target</div><div class="stat-value" id="statMonthPLValue">—</div><div class="stat-sub" id="statMonthPLSub"></div></div>
-      <div class="stat-card"><div class="stat-label">Hit Ratio</div><div class="stat-value" id="statHitRatioValue">—</div><div class="stat-sub" id="statHitRatioSub"></div></div>
+    <div class="data-warning" data-warning hidden></div>
+    <div class="panel"><div class="panel-title">Trading health <span class="scope">This month</span></div>
+      <div class="cells cells-5" id="healthCells"></div>
     </div>
-    <div class="grid-2">
-      <div class="panel"><div class="panel-title">Capital growth
-        <div class="panel-title-right">
-          <span class="badge">PLANNED VS ACTUAL</span>
-          <div class="info-wrap">
-            <button class="info-icon" onclick="toggleInfo('info-equity', this)">?</button>
-            <div class="info-popover" id="info-equity">Compares your Roadmap sheet's Planned_Capital and Actual_Capital, month by month — shows whether your real trading results are ahead of or behind your own plan.</div>
-          </div>
-        </div>
+    <div class="stat-grid" id="dashCards"></div>
+    <div class="dash-split">
+      <div class="panel"><div class="panel-title">Running P&amp;L <span class="scope">This month</span></div>
+        <div class="run-chart" id="runChart"></div>
+        <div class="run-note">Line is total net P&amp;L. Red is the fall from your best point.</div>
+        <div class="cells cells-3" id="dayCells"></div>
       </div>
-        <div style="position:relative; height:220px;"><canvas id="equityChart" role="img" aria-label="Line chart comparing planned and actual capital growth by month"></canvas></div></div>
-      <div class="panel"><div class="panel-title">Win rate
-        <div class="panel-title-right">
-          <div class="info-wrap">
-            <button class="info-icon" onclick="toggleInfo('info-winrate', this)">?</button>
-            <div class="info-popover" id="info-winrate">Percentage of closed trades with positive Net_PnL, shown as wins vs losses. Open trades aren't counted until they're closed.</div>
-          </div>
-        </div>
+      <div class="dash-side">
+        <div class="panel"><div class="panel-title">P&amp;L by segment <span class="scope">This month</span></div><div id="segBars"></div></div>
+        <div class="panel"><div class="panel-title">Did I follow my rules? <span class="scope">This month</span></div><div class="table-scroll" id="rulesTable"></div></div>
       </div>
-        <div style="position:relative; height:220px;"><canvas id="winRateChart" role="img" aria-label="Donut chart of winning and losing trades"></canvas></div></div>
     </div>
-    <div class="grid-2b">
-      <div class="panel"><div class="panel-title">P&amp;L by segment
-        <div class="panel-title-right">
-          <div class="info-wrap">
-            <button class="info-icon" onclick="toggleInfo('info-segpnl', this)">?</button>
-            <div class="info-popover" id="info-segpnl">Adds up Net_PnL for every closed trade, grouped by Segment (Index/Commodities/Equity/Options) — shows which part of your trading is actually making money.</div>
-          </div>
-        </div>
-      </div>
-        <div style="position:relative; height:190px;"><canvas id="segPnlChart" role="img" aria-label="Bar chart of profit and loss by segment"></canvas></div></div>
-      <div class="panel"><div class="panel-title">Capital allocation
-        <div class="panel-title-right">
-          <div class="info-wrap">
-            <button class="info-icon" onclick="toggleInfo('info-alloc', this)">?</button>
-            <div class="info-popover" id="info-alloc">Mirrors the %_Allocation column from your Capital_Allocation sheet — how you've decided to split capital across segments, not how your trades have performed.</div>
-          </div>
-        </div>
-      </div>
-        <div style="position:relative; height:190px;"><canvas id="allocChart" role="img" aria-label="Donut chart of capital allocation across segments"></canvas></div></div>
-    </div>
-    <div class="panel"><div class="panel-title">Top movers <span class="badge">TOP 2 WINS · TOP 2 LOSSES</span></div>
-      <table><thead><tr><th>Date</th><th>Instrument</th><th>Segment</th><th>Dir</th><th>Net PnL</th><th>ROI</th></tr></thead><tbody id="recentTradesBody"></tbody></table>
+    <div class="panel"><div class="panel-title">P&amp;L calendar <span class="scope" id="calMonth"></span></div>
+      <div class="table-scroll"><div class="cal" id="calGrid"></div></div>
     </div>
   </div>
 
   <div class="view" id="view-reports">
-    <div class="filter-bar">
-      <select id="monthFilter" onchange="renderReports(); renderTradePlanProgress();"><option>All</option></select>
-      <select id="weekFilter" onchange="renderReports(); renderTradePlanProgress();"><option>All weeks</option></select>
-    </div>
-    <div class="panel"><div class="panel-title">SWOT — performance snapshot</div>
-      <div class="metric-grid">
-        <div class="metric-cell"><div class="stat-label">Total trades</div><div class="stat-value" id="swotTotal">—</div></div>
-        <div class="metric-cell"><div class="stat-label">Gross P&amp;L</div><div class="stat-value" id="swotGross">—</div></div>
-        <div class="metric-cell"><div class="stat-label">Net P&amp;L</div><div class="stat-value" id="swotNet">—</div></div>
-        <div class="metric-cell"><div class="stat-label">Win rate</div><div class="stat-value" id="swotWinRate">—</div></div>
-        <div class="metric-cell"><div class="stat-label">Avg win</div><div class="stat-value" id="swotAvgWin">—</div></div>
-        <div class="metric-cell"><div class="stat-label">Avg loss</div><div class="stat-value" id="swotAvgLoss">—</div></div>
-        <div class="metric-cell"><div class="stat-label">Max profit</div><div class="stat-value" id="swotMaxProfit">—</div></div>
-        <div class="metric-cell"><div class="stat-label">Reward/risk</div><div class="stat-value" id="swotRR">—</div></div>
+    <div class="data-warning" data-warning hidden></div>
+    <div class="navbar report-bar">
+      <div class="tabs" id="reportTabs">
+        <button type="button" class="tab active" data-report="overview" onclick="showReport('overview')">Overview</button>
+        <button type="button" class="tab" data-report="fno" onclick="showReport('fno')">FNO</button>
+        <button type="button" class="tab" data-report="equity" onclick="showReport('equity')">Equity</button>
+      </div>
+      <div class="filters">
+        <label>Month <select id="monthFilter" onchange="renderReports()"></select></label>
+        <label>Week <select id="weekFilter" onchange="renderReports()"></select></label>
       </div>
     </div>
-    <div class="panel"><div class="panel-title">Trade plan progress <span class="badge">TARGET VS ACTUAL POINTS</span></div>
-      <div id="tradePlanProgress"></div>
+
+    <div class="report active" id="report-overview">
+      <div class="panel"><div class="panel-title">SWOT: performance snapshot <span class="scope">Closed trades</span></div>
+        <div class="cells cells-3" id="swotCells"></div>
+      </div>
+      <div class="panel"><div class="panel-title">Trade plan progress <span class="scope">Target vs actual points</span></div>
+        <div id="tradePlanProgress"></div>
+      </div>
+      <div class="panel"><div class="panel-title">Trades this period <span class="scope" id="reportsCount"></span></div>
+        <div class="table-scroll" id="reportsTrades"></div>
+      </div>
     </div>
-    <div class="panel"><div class="panel-title">Trades this period <span class="badge" id="reportsCountBadge">0 ROWS</span></div>
-      <table><thead><tr><th>Date</th><th>Instrument</th><th>Segment</th><th>Strategy</th><th>Net PnL</th><th>R</th></tr></thead><tbody id="reportsTradesBody"></tbody></table>
+
+    <div class="report" id="report-fno">
+      <div class="tabs pills" id="fnoPills"></div>
+      <div class="grid-2b" id="fnoSides"></div>
+      <div class="panel"><div class="panel-title">Net P&amp;L by strategy <span class="scope fno-scope"></span></div><div id="fnoStrategies"></div></div>
+      <div class="panel"><div class="panel-title">Segment by buy and sell <span class="scope">Closed trades</span></div><div class="table-scroll" id="fnoTable"></div></div>
+    </div>
+
+    <div class="report" id="report-equity">
+      <div class="stat-grid" id="equityCards"></div>
+      <div class="panel"><div class="panel-title">Open positions <span class="scope" id="equityOpenNote"></span></div><div class="table-scroll" id="equityOpen"></div></div>
+      <div class="panel"><div class="panel-title">Closed trades <span class="scope" id="equityClosedNote"></span></div><div class="table-scroll" id="equityClosed"></div></div>
     </div>
   </div>
 
@@ -476,7 +511,7 @@
 
   <div class="view" id="view-journal">
     <div class="panel">
-      <div class="panel-title">Trade Journal <span class="badge" id="journalCountBadge">0 TRADES</span></div>
+      <div class="panel-title">Trade Journal <span class="panel-title-right"><button type="button" class="link-btn" id="journalShowAll" onclick="showAllTrades()" hidden>Show all trades</button><span class="badge" id="journalCountBadge">0 TRADES</span></span></div>
       <div class="preview-scroll">
         <table>
           <thead><tr><th>ID</th><th>Date</th><th>Instrument</th><th>Segment</th><th>Dir</th><th>Entry</th><th>Exit</th><th>Net PnL</th><th>R</th><th></th></tr></thead>
@@ -563,6 +598,7 @@
               <div class="field"><label>Exit date</label><input type="date" id="f_exitdate_inline"></div>
               <div class="field"><label>Exit price</label><input type="number" id="f_exitprice_inline" oninput="calcInlinePnl()"></div>
               <div class="field"><label>Brokerage &amp; taxes</label><input type="number" id="f_brok_inline" oninput="calcInlinePnl()"></div>
+              <div class="field span3"><label>Did you follow your rules? (Profit/loss type)</label><select id="f_pltype"><option value="">Not tagged</option><option>Rule-based Win</option><option>Rule-based Loss</option><option>Impulsive Win</option><option>Impulsive Loss</option></select></div>
             </div>
             <div class="pnl-preview" style="margin-top:10px;">
               <div><div class="label">Live net P&amp;L preview</div></div>
@@ -596,7 +632,7 @@
             <div class="field"><label>Exit date</label><input type="date" id="c_exitdate" oninput="calcClosePnl()"></div>
             <div class="field"><label>Exit price</label><input type="number" id="c_exitprice" oninput="calcClosePnl()"></div>
             <div class="field"><label>Brokerage &amp; taxes</label><input type="number" id="c_brok" value="150" oninput="calcClosePnl()"></div>
-            <div class="field"><label>Profit/loss type</label><select id="c_pltype"><option>Rule-based Win</option><option>Rule-based Loss</option><option>Impulsive Win</option><option>Impulsive Loss</option></select></div>
+            <div class="field"><label>Profit/loss type</label><select id="c_pltype"><option value="">Not tagged</option><option>Rule-based Win</option><option>Rule-based Loss</option><option>Impulsive Win</option><option>Impulsive Loss</option></select></div>
             <div class="field span2"><label>Lessons learned</label><input type="text" id="c_lessons" placeholder="What worked or what to fix next time"></div>
           </div>
 
@@ -619,8 +655,8 @@
         </div>
         <div class="preview-wrap" id="previewWrap">
           <div class="form-note" id="previewSummary" style="margin:12px 0 8px;"></div>
-          <div class="preview-scroll"><table id="previewTable"></table></div>
-          <button class="submit-btn" type="button" onclick="submitBulkUpload()">CONFIRM UPLOAD →</button>
+          <div class="preview-scroll tall"><table id="previewTable"></table></div>
+          <button class="submit-btn" type="button" id="bulkUploadBtn" onclick="submitBulkUpload()">CONFIRM UPLOAD →</button>
           <div class="form-note" id="bulkUploadStatus">Uploads each parsed row to Trade_Journal as a new trade, one request per row.</div>
         </div>
       </div>
@@ -630,37 +666,9 @@
   </div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
-  var THEME_PALETTES = {
-    dark:   { grid:'#232C38', textSecondary:'#8C97A6', profit:'#33D69A', loss:'#F0555F', accent:'#D9A44E', panelBg:'#121821' },
-    light:  { grid:'#DDE1E6', textSecondary:'#5B6472', profit:'#189367', loss:'#D93A44', accent:'#B5792E', panelBg:'#FFFFFF' },
-    custom: { grid:'#232C38', textSecondary:'#8C97A6', profit:'#33D69A', loss:'#F0555F', accent:'#D9A44E', panelBg:'#121821' }
-  };
-  var currentTheme = 'light';
-  var charts = {};
-
-  Chart.register(ChartDataLabels);
-  Chart.defaults.set('plugins.datalabels', { display: false });
-  Chart.defaults.font.family = "'IBM Plex Mono', monospace";
-  Chart.defaults.font.size = 11;
-
   function toggleThemeMenu(){ document.getElementById('themeMenu').classList.toggle('open'); }
-  function toggleInfo(id, btn){
-    var pop = document.getElementById(id);
-    var isOpen = pop.classList.contains('open');
-    document.querySelectorAll('.info-popover.open').forEach(function(p){ p.classList.remove('open'); });
-    document.querySelectorAll('.info-icon.active').forEach(function(b){ b.classList.remove('active'); });
-    if(!isOpen){ pop.classList.add('open'); btn.classList.add('active'); }
-  }
-  document.addEventListener('click', function(e){
-    if(!e.target.closest('.info-wrap')){
-      document.querySelectorAll('.info-popover.open').forEach(function(p){ p.classList.remove('open'); });
-      document.querySelectorAll('.info-icon.active').forEach(function(b){ b.classList.remove('active'); });
-    }
-  });
   function closeModal(){ document.getElementById('modalBackdrop').classList.remove('open'); }
   function toggleMoreMenu(){ document.getElementById('moreMenu').classList.toggle('open'); }
   document.addEventListener('click', function(e){
@@ -669,7 +677,6 @@
   });
 
   function setTheme(name){
-    currentTheme = name;
     document.querySelectorAll('.theme-opt').forEach(function(o){ o.classList.toggle('sel', o.dataset.theme === name); });
     document.getElementById('customRow').style.display = name === 'custom' ? 'flex' : 'none';
     if(name === 'custom'){
@@ -679,22 +686,11 @@
       document.documentElement.style.removeProperty('--accent');
       document.documentElement.style.removeProperty('--accent-dim');
       document.body.setAttribute('data-theme', name === 'light' ? 'light' : '');
-      updateChartTheme(name);
     }
   }
   function applyCustomAccent(hex){
     document.documentElement.style.setProperty('--accent', hex);
     document.documentElement.style.setProperty('--accent-dim', hex + '55');
-    var pal = Object.assign({}, THEME_PALETTES.dark, {accent:hex});
-    updateChartTheme('custom', pal);
-  }
-
-  function updateChartTheme(name, overridePal){
-    var pal = overridePal || THEME_PALETTES[name];
-    if(charts.equity){ charts.equity.data.datasets[1].borderColor = pal.accent; charts.equity.options.scales.y.grid.color = pal.grid; charts.equity.update(); }
-    if(charts.winrate){ charts.winrate.data.datasets[0].backgroundColor = [pal.profit, pal.loss]; charts.winrate.data.datasets[0].borderColor = pal.panelBg; charts.winrate.update(); }
-    if(charts.seg){ charts.seg.data.datasets[0].backgroundColor = [pal.profit, pal.profit, pal.profit, pal.profit]; charts.seg.options.scales.x.grid.color = pal.grid; charts.seg.update(); }
-    if(charts.alloc){ charts.alloc.data.datasets[0].borderColor = pal.panelBg; charts.alloc.update(); }
   }
 
   var CLIENT_ID = '954639370496-7rm1ob9nrrcu85nsv16bvsimffuijgdq.apps.googleusercontent.com';
@@ -750,7 +746,6 @@
     setLoginStatus('');
     setAsOf();
     setTickerSpeed();
-    Object.keys(charts).forEach(function(k){ charts[k].resize(); });
   }
   function setAsOf(){
     document.getElementById('asof').textContent = 'as of ' + new Date().toLocaleString('en-IN', {day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
@@ -907,6 +902,7 @@
         });
         recalcCapital();
         renderDashboard();
+        renderReports();
       });
   }
 
@@ -922,90 +918,217 @@
       });
   }
 
-  function renderDashboard(){
-    var closed = journalData.filter(isClosedRow_);
-    var wins = closed.filter(function(r){ return Number(r.Net_PnL) > 0; });
-
-    // stat cards
-    document.getElementById('statCapitalValue').textContent = fmtMoney_(totalCapitalValue).replace('-', '');
-    document.getElementById('statCapitalSub').textContent = 'Live from Capital_Allocation';
-
-    var totalProfit = closed.reduce(function(s,r){ return s + Number(r.Net_PnL || 0); }, 0);
-    var goalPct = totalProfit / 10000000 * 100;
-    document.getElementById('statGoalValue').textContent = goalPct.toFixed(2) + '%';
-    document.getElementById('statGoalSub').textContent = fmtMoney_(10000000 - totalProfit) + ' remaining';
-
-    var curMonthLabel = new Date().toLocaleDateString('en-IN', {month:'short'});
-    var monthClosed = closed.filter(function(r){ return r.Month === curMonthLabel; });
-    var monthPnl = monthClosed.reduce(function(s,r){ return s + Number(r.Net_PnL || 0); }, 0);
-    var roadmapRow = roadmapData.find(function(rm){ return String(rm.month).toLowerCase().indexOf(curMonthLabel.toLowerCase()) !== -1; });
-    var target = roadmapRow ? Number(roadmapRow.plannedProfit || 0) : 0;
-    var monthEl = document.getElementById('statMonthPLValue');
-    monthEl.textContent = fmtMoney_(monthPnl);
-    monthEl.className = 'stat-value ' + (monthPnl >= 0 ? 'up' : 'down');
-    document.getElementById('statMonthPLSub').innerHTML = 'Target ' + fmtMoney_(target) + ' · <span class="' + (monthPnl >= target ? 'up' : 'down') + '">' + (monthPnl >= target ? 'achieved' : 'behind') + '</span>';
-
-    var hitRatio = closed.length ? wins.length / closed.length : 0;
-    document.getElementById('statHitRatioValue').textContent = (hitRatio * 100).toFixed(1) + '%';
-    document.getElementById('statHitRatioSub').textContent = wins.length + 'W / ' + (closed.length - wins.length) + 'L';
-
-    // equity chart (Roadmap: planned vs actual capital)
-    if(roadmapData.length){
-      charts.equity.data.labels = roadmapData.map(function(r){ return fmtMonthShort_(r.month); });
-      charts.equity.data.datasets[0].data = roadmapData.map(function(r){ return Number(r.plannedCapital || 0); });
-      charts.equity.data.datasets[1].data = roadmapData.map(function(r){ return Number(r.actualCapital || 0); });
-      charts.equity.update();
-    }
-
-    // win rate donut
-    charts.winrate.data.datasets[0].data = [wins.length, closed.length - wins.length];
-    charts.winrate.update();
-
-    // P&L by segment
-    var segPnl = {};
-    closed.forEach(function(r){ segPnl[r.Segment] = (segPnl[r.Segment] || 0) + Number(r.Net_PnL || 0); });
-    var segLabels = Object.keys(segPnl);
-    charts.seg.data.labels = segLabels;
-    charts.seg.data.datasets[0].data = segLabels.map(function(k){ return segPnl[k]; });
-    charts.seg.data.datasets[0].backgroundColor = segLabels.map(function(k){ return segPnl[k] >= 0 ? '#33D69A' : '#F0555F'; });
-    charts.seg.update();
-
-    // capital allocation donut
-    if(capitalSegments.length){
-      charts.alloc.data.labels = capitalSegments.map(function(s){ return s.segment + ' (' + Math.round((s.pctAllocation || 0) * 100) + '%)'; });
-      charts.alloc.data.datasets[0].data = capitalSegments.map(function(s){ return Math.round((s.pctAllocation || 0) * 100); });
-      charts.alloc.update();
-    }
-
-    // top movers: top 2 wins + top 2 losses
-    var sortedByPnl = closed.slice().sort(function(a,b){ return Number(b.Net_PnL) - Number(a.Net_PnL); });
-    var topWins = sortedByPnl.slice(0, 2);
-    var topLosses = sortedByPnl.slice(-2).reverse().filter(function(r){ return Number(r.Net_PnL) < 0; });
-    var moversBody = document.getElementById('recentTradesBody');
-    moversBody.innerHTML = '';
-    topWins.concat(topLosses).forEach(function(r){
-      var net = Number(r.Net_PnL || 0);
-      var cls = net >= 0 ? 'up' : 'down';
-      moversBody.innerHTML += '<tr><td>' + fmtDate_(r.Exit_Date || r.Entry_Date) + '</td><td>' + r.Instrument_Name + '</td>' +
-        '<td><span class="seg-tag">' + r.Segment + '</span></td><td>' + r.Direction + '</td>' +
-        '<td class="mono-num ' + cls + '">' + fmtMoney_(net) + '</td>' +
-        '<td class="mono-num ' + cls + '">' + (r.ROI !== '' && r.ROI !== undefined ? (Number(r.ROI) * 100).toFixed(1) + '%' : '—') + '</td></tr>';
+  // ---------- MONEY DISPLAY (₹ amount / % of capital / Hide) ----------
+  var moneyMode = 'hide'; // the site always opens with numbers hidden
+  var DOTS = '••••';
+  function setMoneyMode(mode){
+    moneyMode = mode;
+    document.querySelectorAll('[data-money]').forEach(function(b){
+      b.classList.toggle('active', b.dataset.money === mode);
+      b.setAttribute('aria-pressed', b.dataset.money === mode);
     });
-    if(!topWins.length && !topLosses.length){
-      moversBody.innerHTML = '<tr><td colspan="6" class="empty-note">No closed trades yet.</td></tr>';
-    }
+    renderDashboard();
+    renderReports();
+  }
+  function money_(n, unsigned){
+    if(moneyMode === 'hide') return DOTS;
+    if(moneyMode === 'pct' && !totalCapitalValue) return '—';
+    var text = moneyMode === 'pct'
+      ? (Math.abs(n) / totalCapitalValue * 100).toFixed(2) + '%'
+      : '₹' + Math.round(Math.abs(n)).toLocaleString('en-IN');
+    if(!/[1-9]/.test(text)) return text; // no "−₹0"
+    return (n < 0 ? '−' : unsigned ? '' : '+') + text;
+  }
+  // Capital and share quantity would give the rupee amounts away, so "% of capital" hides them too.
+  function rupeesOnly_(text){ return moneyMode === 'amount' ? text : DOTS; }
+  function sign_(n){ return n > 0 ? 'up' : n < 0 ? 'down' : ''; }
+  function moneyClass_(n){ return moneyMode === 'hide' ? '' : sign_(n); }
+  // Calendar and bars keep the result visible in Hide, as a word.
+  function moneyOrWord_(n){ return moneyMode !== 'hide' ? money_(n) : n > 0 ? 'Profit' : n < 0 ? 'Loss' : 'Flat'; }
 
-    // ticker
-    var segEntries = Object.keys(segPnl).map(function(k){ return [k, segPnl[k]]; }).sort(function(a,b){ return b[1] - a[1]; });
-    var best = segEntries[0], worst = segEntries[segEntries.length - 1];
+  // ---------- DATES ----------
+  var MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  function pad2_(n){ return ('0' + n).slice(-2); }
+  function dayKey_(d){ return d.getFullYear() + '-' + pad2_(d.getMonth() + 1) + '-' + pad2_(d.getDate()); }
+  function monthKey_(d){ return dayKey_(d).slice(0, 7); }
+  function weekOf_(d){ return 'Wk-' + Math.ceil(d.getDate() / 7); } // same rule as Code.gs
+  function daysBetween_(a, b){ return Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000); }
+  // A month cell can hold a real date or text such as "Dec", "Sept" or "Dec-2026". Text without a year gives year null.
+  function parseMonth_(v){
+    var m = /^\s*([a-z]{3})[a-z]*[\s\-\/,']*(\d{4}|\d{2})?\s*$/i.exec(String(v));
+    if(m){
+      var i = MONTHS.map(function(x){ return x.toLowerCase(); }).indexOf(m[1].toLowerCase());
+      return i < 0 ? null : { month: i, year: m[2] ? Number(m[2]) % 100 + 2000 : null };
+    }
+    var d = new Date(v);
+    return v && !isNaN(d) ? { month: d.getMonth(), year: d.getFullYear() } : null;
+  }
+  // The day a trade counts on: the day it was closed, or the day it was opened if it is still open.
+  function tradeDate_(r){
+    var d = new Date(isClosedRow_(r) && r.Exit_Date || r.Entry_Date || NaN);
+    return isNaN(d) ? null : d;
+  }
+
+  // ---------- STATS ----------
+  function hasPnl_(r){ return r.Net_PnL !== '' && r.Net_PnL !== null && isFinite(r.Net_PnL) && tradeDate_(r) !== null; }
+  function closedTrades_(rows){ return rows.filter(function(r){ return isClosedRow_(r) && hasPnl_(r); }); }
+  function sum_(rows, name){ return rows.reduce(function(s, r){ return s + (Number(r[name]) || 0); }, 0); }
+  function stats_(closed){
+    var wins = closed.filter(function(r){ return Number(r.Net_PnL) > 0; });
+    var losses = closed.filter(function(r){ return Number(r.Net_PnL) < 0; });
+    var nets = closed.map(function(r){ return Number(r.Net_PnL); });
+    var profit = sum_(wins, 'Net_PnL'), loss = sum_(losses, 'Net_PnL');
+    return {
+      n: closed.length, wins: wins.length, losses: losses.length,
+      net: profit + loss, gross: sum_(closed, 'Gross_PnL'), charges: sum_(closed, 'Brokerage_Taxes'),
+      noCharges: closed.filter(function(r){ return !Number(r.Brokerage_Taxes); }).length,
+      avgProfit: wins.length ? profit / wins.length : 0,
+      avgLoss: losses.length ? loss / losses.length : 0,
+      maxProfit: Math.max.apply(null, nets.concat(0)), maxLoss: Math.min.apply(null, nets.concat(0)),
+      factor: losses.length ? profit / -loss : null
+    };
+  }
+  function winRate_(s, digits){ return s.n ? (s.wins / s.n * 100).toFixed(digits || 0) + '%' : '—'; }
+  function factor_(s){ return s.factor === null ? '—' : s.factor.toFixed(2); }
+  function winLoss_(s){ var flat = s.n - s.wins - s.losses; return s.wins + 'W / ' + s.losses + 'L' + (flat ? ' / ' + flat + ' flat' : ''); }
+  function count_(n){ return n + (n === 1 ? ' trade' : ' trades'); }
+  function ruleTag_(r){
+    var t = String(r.Profit_Loss_Type || '').trim().toLowerCase();
+    return t.indexOf('rule') === 0 ? 'Rule-based' : t.indexOf('impulsive') === 0 ? 'Impulsive' : 'Not tagged';
+  }
+
+  // ---------- SMALL HTML BUILDERS ----------
+  function cell_(label, value, cls, sub, box){
+    return '<div class="' + (box || 'cell') + '"><div class="stat-label">' + label + '</div><div class="stat-value ' + (cls || '') + '">' + value + '</div>' +
+      (sub ? '<div class="stat-sub">' + sub + '</div>' : '') + '</div>';
+  }
+  function moneyCell_(label, n, sub, box){ return cell_(label, money_(n), moneyClass_(n), sub, box); }
+  function bars_(items){ // [[label, net, trade count]]
+    var max = Math.max.apply(null, items.map(function(it){ return Math.abs(it[1]); }).concat(0));
+    return items.map(function(it){
+      var n = it[1];
+      return '<div class="bar-row"><div>' + escAttr_(it[0]) + '</div><div class="bar-track">' +
+        (n ? '<div class="bar-fill ' + sign_(n) + '" style="width:' + (Math.abs(n) / max * 100) + '%"></div>' : '') +
+        '</div><div class="val ' + sign_(n) + '">' + (it[2] ? moneyOrWord_(n) : '—') + '</div></div>';
+    }).join('');
+  }
+  // cols: names, with a leading ">" for right-aligned numbers. Cells: text/HTML, or {v, c} to add a class.
+  function table_(cols, rows, foot, empty){
+    if(!rows.length) return '<div class="empty-note">' + empty + '</div>';
+    function tr(cells){
+      return '<tr>' + cells.map(function(c, i){
+        var o = c !== null && typeof c === 'object' ? c : { v: c };
+        return '<td class="' + (cols[i][0] === '>' ? 'n ' : '') + (o.c || '') + '">' + o.v + '</td>';
+      }).join('') + '</tr>';
+    }
+    return '<table class="num-table"><thead><tr>' + cols.map(function(c){
+      return c[0] === '>' ? '<th class="n">' + c.slice(1) + '</th>' : '<th>' + c + '</th>';
+    }).join('') + '</tr></thead><tbody>' + rows.map(tr).join('') + '</tbody>' + (foot ? '<tfoot>' + tr(foot) + '</tfoot>' : '') + '</table>';
+  }
+  function moneyTd_(n){ return { v: money_(n), c: moneyClass_(n) }; }
+  function rMultiple_(r){
+    var v = r.R_Multiple;
+    if(v === '' || v === null || v === undefined || !isFinite(v)) return '—';
+    return (Number(v) >= 0 ? '+' : '') + Number(v).toFixed(2) + 'R';
+  }
+  function setHtml_(id, html){ document.getElementById(id).innerHTML = html; }
+
+  // ---------- DASHBOARD ----------
+  var SEGMENTS = ['IND-FNO', 'COMM-FNO', 'Equity-FNO', 'Equity'];
+  var runDays = []; // this month's days with closed trades, oldest first: {date, net, n}
+
+  function groupByDay_(closed){
+    var map = {};
+    closed.forEach(function(r){
+      var d = tradeDate_(r), k = dayKey_(d);
+      if(!map[k]) map[k] = { key: k, date: d, net: 0, n: 0 };
+      map[k].net += Number(r.Net_PnL);
+      map[k].n++;
+    });
+    return map;
+  }
+  function monthTarget_(now){
+    var row = roadmapData.find(function(rm){
+      var m = parseMonth_(rm.month);
+      return m && m.month === now.getMonth() && (m.year === null || m.year === now.getFullYear());
+    });
+    return row ? Number(row.plannedProfit) || 0 : 0;
+  }
+
+  function renderDashboard(){
+    var now = new Date();
+    var allClosed = closedTrades_(journalData);
+    var month = allClosed.filter(function(r){ return monthKey_(tradeDate_(r)) === monthKey_(now); });
+    var s = stats_(month);
+    var byDay = groupByDay_(month);
+    runDays = Object.keys(byDay).sort().map(function(k){ return byDay[k]; });
+
+    var bad = journalData.filter(function(r){ return isClosedRow_(r) && !hasPnl_(r); }).map(function(r){ return r.Trade_ID; });
+    document.querySelectorAll('[data-warning]').forEach(function(el){
+      el.hidden = !bad.length;
+      el.textContent = 'Left out of these numbers, because the sheet has no P&L or date for them: ' + bad.join(', ') + '. Check their Lot_Size in Config.';
+    });
+
+    var peak = 0, total = 0, drawdown = 0;
+    runDays.forEach(function(d){ total += d.net; peak = Math.max(peak, total); drawdown = Math.min(drawdown, total - peak); });
+    var chargesNote = !s.n ? 'No closed trades yet'
+      : s.noCharges ? (s.noCharges === s.n ? 'Not entered on any trade' : 'Not entered on ' + count_(s.noCharges))
+      : s.gross > 0 ? Math.round(s.charges / s.gross * 100) + '% of gross profit' : 'No gross profit to compare';
+    setHtml_('healthCells',
+      cell_('Profit factor', factor_(s), '', s.n && !s.losses ? 'No losing trades yet' : 'Profits ÷ losses. Keep above 1') +
+      moneyCell_('Avg per trade', s.n ? s.net / s.n : 0, 'After charges') +
+      moneyCell_('Max drawdown', drawdown, 'Worst fall from a peak') +
+      moneyCell_('Biggest loss', s.maxLoss, s.losses ? (s.maxLoss / s.avgLoss).toFixed(1) + '× your average loss' : 'No losing trades yet') +
+      moneyCell_('Charges paid', -s.charges, chargesNote));
+
+    var today = byDay[dayKey_(now)] || { net: 0, n: 0 };
+    var target = monthTarget_(now);
+    setHtml_('dashCards',
+      moneyCell_('Today', today.net, today.n ? count_(today.n) : 'No trades closed today', 'stat-card') +
+      moneyCell_('Month P&amp;L vs target', s.net, !target ? 'No Roadmap target for ' + MONTHS[now.getMonth()] + ' ' + now.getFullYear()
+        : s.net >= target ? 'Target reached, ' + Math.round(s.net / target * 100) + '%'
+        : (s.net < 0 ? '−' : '') + Math.abs(Math.round(s.net / target * 100)) + '% of month target', 'stat-card') +
+      cell_('Hit ratio', winRate_(s, 1), '', winLoss_(s) + ' this month', 'stat-card') +
+      cell_('Current capital', rupeesOnly_(money_(totalCapitalValue, true)), '', 'From Capital_Allocation', 'stat-card'));
+
+    drawRunning_();
+    var nets = runDays.map(function(d){ return d.net; });
+    setHtml_('dayCells',
+      cell_('Green days', runDays.length ? nets.filter(function(n){ return n > 0; }).length + ' of ' + nets.length : '—') +
+      (runDays.length ? moneyCell_('Best day', Math.max.apply(null, nets)) + moneyCell_('Worst day', Math.min.apply(null, nets)) : cell_('Best day', '—') + cell_('Worst day', '—')));
+
+    function segItems(rows){
+      var names = SEGMENTS.concat(rows.map(function(r){ return r.Segment; }).filter(function(x, i, a){ return SEGMENTS.indexOf(x) < 0 && a.indexOf(x) === i; }));
+      return names.map(function(seg){
+        var own = rows.filter(function(r){ return r.Segment === seg; });
+        return [seg || 'No segment', sum_(own, 'Net_PnL'), own.length];
+      });
+    }
+    setHtml_('segBars', bars_(segItems(month)));
+
+    setHtml_('rulesTable', table_(['', '>Trades', '>Win rate', '>Net P&amp;L'], ['Rule-based', 'Impulsive', 'Not tagged'].map(function(tag){
+      var t = stats_(month.filter(function(r){ return ruleTag_(r) === tag; }));
+      if(tag === 'Not tagged'){
+        if(!t.n) return null;
+        tag = '<button type="button" class="link-btn" onclick="showUntagged()">Not tagged</button>';
+      }
+      return [tag, t.n, winRate_(t), t.n ? moneyTd_(t.net) : '—'];
+    }).filter(Boolean)));
+
+    renderCalendar_(now, byDay);
+
+    // ticker: all-time figures
+    var all = stats_(allClosed);
+    var segs = segItems(allClosed).filter(function(it){ return it[2]; }).sort(function(a, b){ return b[1] - a[1]; });
+    var best = segs[0], worst = segs[segs.length - 1];
     var tickerItems = [
-      ['CAPITAL', fmtMoney_(totalCapitalValue).replace('-',''), ''],
-      ['TOTAL PROFIT', fmtMoney_(totalProfit), totalProfit >= 0 ? 'up' : 'down'],
-      ['HIT RATIO', (hitRatio * 100).toFixed(1) + '%', ''],
+      ['CAPITAL', rupeesOnly_(money_(totalCapitalValue, true)), ''],
+      ['TOTAL PROFIT', money_(all.net), moneyClass_(all.net)],
+      ['ALL-TIME HIT RATIO', winRate_(all, 1), ''],
       ['OPEN TRADES', String(openTrades.length), '']
     ];
-    if(best) tickerItems.push(['BEST SEGMENT', best[0] + ' ' + fmtMoney_(best[1]), 'up']);
-    if(worst && worst !== best) tickerItems.push(['WORST SEGMENT', worst[0] + ' ' + fmtMoney_(worst[1]), worst[1] < 0 ? 'down' : '']);
+    if(best) tickerItems.push(['BEST SEGMENT', escAttr_(best[0]) + ' ' + money_(best[1]), moneyClass_(best[1])]);
+    if(worst && worst !== best) tickerItems.push(['WORST SEGMENT', escAttr_(worst[0]) + ' ' + money_(worst[1]), moneyClass_(worst[1])]);
     // two stats, then one mind line, and so on
     var minds = todaysMindLines();
     var h = '';
@@ -1017,6 +1140,84 @@
     document.getElementById('tickerTrack').innerHTML = h + h; // second copy makes the loop seamless
     setTickerSpeed();
   }
+
+  function renderCalendar_(now, byDay){
+    var y = now.getFullYear(), m = now.getMonth(), last = new Date(y, m + 1, 0).getDate(), todayKey = dayKey_(now);
+    document.getElementById('calMonth').textContent = now.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+    var h = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Week'].map(function(d){ return '<div class="cal-head">' + d + '</div>'; }).join('');
+    var first = new Date(y, m, 1);
+    for(var start = 1 - (first.getDay() + 6) % 7; start <= last; start += 7){
+      var week = { net: 0, n: 0 }, weekend = 0, cells = '', weekdays = 0;
+      for(var i = 0; i < 7; i++){
+        var day = start + i;
+        if(day < 1 || day > last){ if(i < 5) cells += '<div></div>'; continue; }
+        var key = dayKey_(new Date(y, m, day)), d = byDay[key];
+        if(d){ week.net += d.net; week.n += d.n; if(i > 4) weekend += d.n; }
+        if(i > 4) continue;
+        weekdays++;
+        cells += '<div class="cal-day ' + (d ? sign_(d.net) : '') + (key === todayKey ? ' today' : '') + '">' + day +
+          (d ? '<b class="' + sign_(d.net) + '">' + moneyOrWord_(d.net) + '</b>' + count_(d.n) : key <= todayKey ? '<div>no trades</div>' : '') + '</div>';
+      }
+      if(!weekdays && !week.n) continue; // the month starts or ends on a weekend
+      h += cells + '<div class="cal-week">' + (week.n ? '<b class="' + sign_(week.net) + '">' + moneyOrWord_(week.net) + '</b>' + count_(week.n) +
+        (weekend ? '<div>' + weekend + ' at the weekend</div>' : '') : '—') + '</div>';
+    }
+    setHtml_('calGrid', h);
+  }
+
+  // Running net P&L, one point per day with closed trades, starting from zero.
+  function drawRunning_(){
+    var box = document.getElementById('runChart'), W = box.clientWidth, H = 270;
+    if(!W) return; // hidden: the ResizeObserver below draws it when it appears
+    if(!runDays.length){ box.innerHTML = '<div class="empty-note">No closed trades this month yet.</div>'; return; }
+    var k = moneyMode === 'pct' && totalCapitalValue ? 100 / totalCapitalValue : 1; // round steps in the unit on show
+    var vals = [0];
+    runDays.forEach(function(d){ vals.push(vals[vals.length - 1] + d.net); });
+    var hi = Math.max.apply(null, vals) * k, lo = Math.min.apply(null, vals) * k;
+    if(hi === lo) hi = lo + 1;
+    var left = 74, right = W - 12, top = 12, bottom = H - 34;
+    var raw = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    var step = [1, 2, 5, 10].map(function(f){ return f * mag; }).find(function(f){ return f >= raw; });
+    function x(i){ return left + (right - left) * i / (vals.length - 1); }
+    function y(v){ return bottom - (v * k - lo) / (hi - lo) * (bottom - top); }
+    function p(px, py){ return px.toFixed(1) + ' ' + py.toFixed(1); }
+
+    var grid = '';
+    for(var t = Math.ceil(lo / step); t * step <= hi + step * 1e-6; t++){
+      var v = t * step / k;
+      var label = moneyMode === 'hide' ? '••' : t === 0 ? '0' : money_(v, true);
+      grid += '<path d="M' + p(left, y(v)) + 'H' + right + '" stroke="var(--border)"/><text x="' + (left - 8) + '" y="' + (y(v) + 4) + '" text-anchor="end">' + label + '</text>';
+    }
+    var shade = '', peak = 0;
+    for(var i = 1; i < vals.length; i++){
+      var a = vals[i - 1], b = vals[i];
+      peak = Math.max(peak, a);
+      if(b <= peak) shade += 'M' + p(x(i - 1), y(peak)) + 'L' + p(x(i), y(peak)) + 'L' + p(x(i), y(b)) + 'L' + p(x(i - 1), y(a)) + 'Z';
+      else if(a < peak) shade += 'M' + p(x(i - 1), y(peak)) + 'L' + p(x(i - 1) + (x(i) - x(i - 1)) * (peak - a) / (b - a), y(peak)) + 'L' + p(x(i - 1), y(a)) + 'Z';
+    }
+    var n = vals.length - 1;
+    box.innerHTML = '<svg width="' + W + '" height="' + H + '" role="img" aria-label="Running net P&amp;L this month, with falls from the best point shaded">' + grid +
+      '<path d="' + shade + '" fill="var(--loss)" fill-opacity="0.2"/>' +
+      '<path d="M' + vals.map(function(val, j){ return p(x(j), y(val)); }).join('L') + '" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path class="run-cross" stroke="var(--border-strong)"/><circle class="run-dot" r="4.5" cx="' + x(n) + '" cy="' + y(vals[n]) + '" fill="var(--accent)"/>' +
+      (n > 1 ? '<text x="' + x(1) + '" y="' + (H - 8) + '" text-anchor="middle">' + shortDay_(runDays[0].date) + '</text>' : '') +
+      '<text x="' + right + '" y="' + (H - 8) + '" text-anchor="end">' + shortDay_(runDays[n - 1].date) + '</text></svg><div class="run-tip" hidden></div>';
+
+    var tip = box.querySelector('.run-tip'), dot = box.querySelector('.run-dot'), cross = box.querySelector('.run-cross');
+    function at(j){ dot.setAttribute('cx', x(j)); dot.setAttribute('cy', y(vals[j])); }
+    box.onpointermove = function(e){
+      var j = Math.max(1, Math.min(n, Math.round((e.clientX - box.getBoundingClientRect().left - left) / (right - left) * n)));
+      var d = runDays[j - 1];
+      at(j);
+      cross.setAttribute('d', 'M' + p(x(j), top) + 'V' + bottom);
+      tip.hidden = false;
+      tip.innerHTML = '<b>' + shortDay_(d.date) + '</b>, ' + count_(d.n) + '<br>Day <span class="' + moneyClass_(d.net) + '">' + money_(d.net) + '</span><br>Total <span class="' + moneyClass_(vals[j]) + '">' + money_(vals[j]) + '</span>';
+      tip.style.left = Math.max(0, Math.min(W - tip.offsetWidth, x(j) > W / 2 ? x(j) - tip.offsetWidth - 10 : x(j) + 10)) + 'px';
+    };
+    box.onpointerleave = function(){ tip.hidden = true; cross.removeAttribute('d'); at(n); };
+  }
+  function shortDay_(d){ return d.getDate() + ' ' + MONTHS[d.getMonth()]; }
+  new ResizeObserver(drawRunning_).observe(document.getElementById('runChart'));
 
   // ---------- TICKER MIND LINES: edit this list freely ----------
   var MIND_LINES = [
@@ -1072,6 +1273,7 @@
     document.querySelectorAll('.more-item').forEach(function(t){ t.classList.toggle('active', t.dataset.tab === name); });
     document.querySelectorAll('.view').forEach(function(v){ v.classList.remove('active'); });
     document.getElementById('view-' + name).classList.add('active');
+    document.getElementById('moneyToggle').hidden = name !== 'dashboard' && name !== 'reports';
   }
 
   function doRefresh(){
@@ -1118,13 +1320,6 @@
 
   function isClosedRow_(r){ return r.Exit_Price !== '' && r.Exit_Price !== null && r.Exit_Price !== undefined; }
   function fmtMoney_(n){ n = Number(n) || 0; return (n < 0 ? '-' : '') + '₹' + Math.abs(Math.round(n)).toLocaleString('en-IN'); }
-  function fmtMonthShort_(d){
-    var dt = new Date(d);
-    if(isNaN(dt)) return String(d);
-    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-    return months[dt.getMonth()] + String(dt.getFullYear()).slice(-2);
-  }
-
   function fmtDate_(d){ if(!d) return ''; var dt = new Date(d); if(isNaN(dt)) return String(d); return dt.toLocaleDateString('en-IN', {day:'2-digit', month:'short'}); }
 
   function fetchJournalData(){
@@ -1135,8 +1330,7 @@
         if(data.error){ onLoadError('Trade Journal', data.error); return; }
         journalData = data || [];
         openTrades = journalData.filter(function(r){ return !isClosedRow_(r); }).map(function(r){
-          var entryDate = new Date(r.Entry_Date);
-          var days = Math.max(0, Math.round((new Date() - entryDate) / 86400000));
+          var days = Math.max(0, daysBetween_(new Date(r.Entry_Date), new Date()));
           return { id: r.Trade_ID, date: fmtDate_(r.Entry_Date), instrument: r.Instrument_Name, segment: r.Segment,
             direction: r.Direction, strategy: r.Strategy_Type, entry: Number(r.Entry_Price || 0), qty: Number(r.Quantity || 0), days: days };
         });
@@ -1146,11 +1340,18 @@
       });
   }
 
+  // The dashboard's "Not tagged" link opens the journal with only the closed trades that still need a rules tag.
+  var untaggedOnly = false;
+  function showUntagged(){ untaggedOnly = true; renderJournalTable(); showTab('journal'); }
+  function showAllTrades(){ untaggedOnly = false; renderJournalTable(); }
+
   function renderJournalTable(){
-    document.getElementById('journalCountBadge').textContent = journalData.length + ' TRADES';
+    var shown = journalData.filter(function(r){ return !untaggedOnly || (isClosedRow_(r) && ruleTag_(r) === 'Not tagged'); });
+    document.getElementById('journalCountBadge').textContent = shown.length + (untaggedOnly ? ' NOT TAGGED' : ' TRADES');
+    document.getElementById('journalShowAll').hidden = !untaggedOnly;
     var body = document.getElementById('journalBody');
     body.innerHTML = '';
-    journalData.slice().sort(function(a,b){ return new Date(b.Entry_Date) - new Date(a.Entry_Date); }).forEach(function(t){
+    shown.sort(function(a,b){ return new Date(b.Entry_Date) - new Date(a.Entry_Date); }).forEach(function(t){
       var closed = isClosedRow_(t);
       var net = Number(t.Net_PnL || 0);
       var cls = closed ? (net >= 0 ? 'up' : 'down') : '';
@@ -1158,7 +1359,7 @@
         '<td><span class="seg-tag">' + t.Segment + '</span></td><td>' + t.Direction + '</td>' +
         '<td class="mono-num">₹' + t.Entry_Price + '</td><td class="mono-num">' + (closed ? '₹' + t.Exit_Price : 'open') + '</td>' +
         '<td class="mono-num ' + cls + '">' + (closed ? fmtMoney_(net) : '—') + '</td>' +
-        '<td class="mono-num ' + cls + '">' + (t.R_Multiple !== '' && t.R_Multiple !== undefined ? (Number(t.R_Multiple) >= 0 ? '+' : '') + Number(t.R_Multiple).toFixed(2) + 'R' : '—') + '</td>' +
+        '<td class="mono-num ' + cls + '">' + rMultiple_(t) + '</td>' +
         '<td><button class="edit-btn" onclick="editJournalTrade(\'' + t.Trade_ID + '\')">EDIT</button></td></tr>';
     });
   }
@@ -1168,113 +1369,153 @@
   }
 
   // ---------- REPORTS ----------
-  function populateReportsFilters(){
-    var months = Array.from(new Set(journalData.map(function(r){ return r.Month; }).filter(Boolean)));
-    var monthSel = document.getElementById('monthFilter');
-    var curMonth = monthSel.value;
-    monthSel.innerHTML = '<option>All</option>' + months.map(function(m){ return '<option>' + m + '</option>'; }).join('');
-    if(months.indexOf(curMonth) !== -1) monthSel.value = curMonth;
+  var reportsOpened = false; // the Month filter starts on the current month, then keeps the user's choice
+  var fnoSegment = 'All FNO';
 
-    var weeks = Array.from(new Set(journalData.map(function(r){ return r.Week_Number; }).filter(Boolean)));
-    var weekSel = document.getElementById('weekFilter');
-    var curWeek = weekSel.value;
-    weekSel.innerHTML = '<option>All weeks</option>' + weeks.map(function(w){ return '<option>' + w + '</option>'; }).join('');
-    if(weeks.indexOf(curWeek) !== -1) weekSel.value = curWeek;
+  function showReport(name){
+    document.querySelectorAll('[data-report]').forEach(function(b){ b.classList.toggle('active', b.dataset.report === name); });
+    document.querySelectorAll('.report').forEach(function(v){ v.classList.toggle('active', v.id === 'report-' + name); });
+  }
+  function setFnoSegment(seg){ fnoSegment = seg; renderReports(); }
+
+  function populateReportsFilters(){
+    var months = {}, weeks = {};
+    journalData.forEach(function(r){ var d = tradeDate_(r); if(d){ months[monthKey_(d)] = 1; weeks[weekOf_(d)] = 1; } });
+    function fill(id, allLabel, keys, label, preferred){
+      var sel = document.getElementById(id), want = preferred || sel.value;
+      sel.innerHTML = '<option value="">' + allLabel + '</option>' + keys.map(function(key){ return '<option value="' + key + '">' + label(key) + '</option>'; }).join('');
+      sel.value = keys.indexOf(want) < 0 ? '' : want;
+    }
+    fill('monthFilter', 'All months', Object.keys(months).sort().reverse(), function(key){ return MONTHS[Number(key.slice(5)) - 1] + ' ' + key.slice(0, 4); }, reportsOpened ? '' : monthKey_(new Date()));
+    fill('weekFilter', 'All weeks', Object.keys(weeks).sort(), String);
+    if(journalData.length) reportsOpened = true;
   }
 
   function renderReports(){
-    var month = document.getElementById('monthFilter').value;
-    var week = document.getElementById('weekFilter').value;
+    var month = document.getElementById('monthFilter').value, week = document.getElementById('weekFilter').value;
     var rows = journalData.filter(function(r){
-      if(month && month !== 'All' && r.Month !== month) return false;
-      if(week && week !== 'All weeks' && r.Week_Number !== week) return false;
-      return true;
-    });
-    var closed = rows.filter(isClosedRow_);
-    var wins = closed.filter(function(r){ return Number(r.Net_PnL) > 0; });
-    var losses = closed.filter(function(r){ return Number(r.Net_PnL) < 0; });
-    var gross = closed.reduce(function(s,r){ return s + Number(r.Gross_PnL || 0); }, 0);
-    var net = closed.reduce(function(s,r){ return s + Number(r.Net_PnL || 0); }, 0);
-    var totalProfit = wins.reduce(function(s,r){ return s + Number(r.Net_PnL); }, 0);
-    var totalLoss = losses.reduce(function(s,r){ return s + Number(r.Net_PnL); }, 0);
-    var avgWin = wins.length ? totalProfit / wins.length : 0;
-    var avgLoss = losses.length ? totalLoss / losses.length : 0;
-    var maxProfit = wins.length ? Math.max.apply(null, wins.map(function(r){ return Number(r.Net_PnL); })) : 0;
-    var winRate = closed.length ? wins.length / closed.length : 0;
-    var rr = avgLoss ? Math.abs(avgWin / avgLoss) : 0;
-
-    document.getElementById('swotTotal').textContent = closed.length;
-    document.getElementById('swotGross').textContent = fmtMoney_(gross);
-    document.getElementById('swotGross').className = 'stat-value ' + (gross >= 0 ? 'up' : 'down');
-    document.getElementById('swotNet').textContent = fmtMoney_(net);
-    document.getElementById('swotNet').className = 'stat-value ' + (net >= 0 ? 'up' : 'down');
-    document.getElementById('swotWinRate').textContent = (winRate * 100).toFixed(1) + '%';
-    document.getElementById('swotAvgWin').textContent = fmtMoney_(avgWin);
-    document.getElementById('swotAvgLoss').textContent = fmtMoney_(avgLoss);
-    document.getElementById('swotMaxProfit').textContent = fmtMoney_(maxProfit);
-    document.getElementById('swotRR').textContent = rr.toFixed(2);
-
-    document.getElementById('reportsCountBadge').textContent = rows.length + ' ROWS';
-    var body = document.getElementById('reportsTradesBody');
-    body.innerHTML = '';
-    rows.slice().sort(function(a,b){ return new Date(b.Entry_Date) - new Date(a.Entry_Date); }).forEach(function(r){
-      var rNet = Number(r.Net_PnL || 0);
-      var closedRow = isClosedRow_(r);
-      var cls = closedRow ? (rNet >= 0 ? 'up' : 'down') : '';
-      body.innerHTML += '<tr><td>' + fmtDate_(r.Entry_Date) + '</td><td>' + r.Instrument_Name + '</td>' +
-        '<td><span class="seg-tag">' + r.Segment + '</span></td><td>' + r.Strategy_Type + '</td>' +
-        '<td class="mono-num ' + cls + '">' + (closedRow ? fmtMoney_(rNet) : '—') + '</td>' +
-        '<td class="mono-num ' + cls + '">' + (r.R_Multiple !== '' && r.R_Multiple !== undefined ? (Number(r.R_Multiple) >= 0 ? '+' : '') + Number(r.R_Multiple).toFixed(2) + 'R' : '—') + '</td></tr>';
-    });
+      var d = tradeDate_(r);
+      return d ? (!month || monthKey_(d) === month) && (!week || weekOf_(d) === week) : !month && !week;
+    }).sort(function(a, b){ return tradeDate_(b) - tradeDate_(a); });
+    var closed = closedTrades_(rows);
+    renderOverview_(rows, closed);
+    renderTradePlanProgress(closed, month, week);
+    renderFno_(closed);
+    renderEquity_(rows, closed);
   }
 
-  function renderTradePlanProgress(){
-    var month = document.getElementById('monthFilter').value;
-    var week = document.getElementById('weekFilter').value;
-    var el = document.getElementById('tradePlanProgress');
+  function renderOverview_(rows, closed){
+    var s = stats_(closed);
+    setHtml_('swotCells',
+      cell_('Total trades', s.n) + moneyCell_('Gross P&amp;L', s.gross) + moneyCell_('Net P&amp;L', s.net) +
+      cell_('Win rate', winRate_(s, 1)) + moneyCell_('Avg profit', s.avgProfit) + moneyCell_('Avg loss', s.avgLoss) +
+      cell_('Reward/risk', s.wins && s.losses ? (s.avgProfit / -s.avgLoss).toFixed(2) : '—') + moneyCell_('Max profit', s.maxProfit) + moneyCell_('Max loss', s.maxLoss));
+    document.getElementById('reportsCount').textContent = count_(rows.length);
+    setHtml_('reportsTrades', table_(['Date', 'Instrument', 'Segment', 'Strategy', '>Net P&amp;L', '>R'], rows.map(function(r){
+      return [fmtDate_(tradeDate_(r)), escAttr_(r.Instrument_Name), '<span class="seg-tag">' + escAttr_(r.Segment) + '</span>', escAttr_(r.Strategy_Type),
+        !isClosedRow_(r) ? 'open' : hasPnl_(r) ? moneyTd_(Number(r.Net_PnL)) : '—', rMultiple_(r)];
+    }), null, 'No trades in this period.'));
+  }
 
+  function renderTradePlanProgress(closed, month, week){
+    var el = document.getElementById('tradePlanProgress');
     var planRows = tradePlanRows.filter(function(w){
-      if(month && month !== 'All' && String(w.month).toLowerCase() !== String(month).toLowerCase()) return false;
-      if(week && week !== 'All weeks' && String(w.week).toLowerCase() !== String(week).toLowerCase()) return false;
-      return true;
+      var m = parseMonth_(w.month);
+      if(month && !(m && m.month === Number(month.slice(5)) - 1 && (m.year === null || m.year === Number(month.slice(0, 4))))) return false;
+      return !week || String(w.week).toLowerCase() === week.toLowerCase();
     });
     if(!planRows.length){ el.innerHTML = '<div class="empty-note">No Trade Plan targets for this period.</div>'; return; }
 
-    var journalRows = journalData.filter(function(r){
-      if(month && month !== 'All' && r.Month !== month) return false;
-      if(week && week !== 'All weeks' && r.Week_Number !== week) return false;
-      return true;
-    });
-
     var byInstrument = {};
     planRows.forEach(function(w){
-      var key = w.instrument;
-      if(!byInstrument[key]) byInstrument[key] = { target: 0, actual: 0 };
-      byInstrument[key].target += Number(w.points || 0);
+      if(!byInstrument[w.instrument]) byInstrument[w.instrument] = { target: 0, actual: 0 };
+      byInstrument[w.instrument].target += Number(w.points) || 0;
     });
-    journalRows.forEach(function(r){
-      var key = r.Instrument_Name;
-      if(byInstrument[key]) byInstrument[key].actual += Number(r.Points_Collected || 0);
+    closed.forEach(function(r){
+      if(byInstrument[r.Instrument_Name]) byInstrument[r.Instrument_Name].actual += Number(r.Points_Collected) || 0;
     });
-    var html = '';
-    Object.keys(byInstrument).forEach(function(instr){
+    el.innerHTML = Object.keys(byInstrument).map(function(instr){
       var d = byInstrument[instr];
       var pct = d.target ? Math.min(100, Math.max(0, Math.round(d.actual / d.target * 100))) : 0;
       var achieved = d.target && d.actual >= d.target;
-      html += '<div class="progress-row"><div class="name">' + instr + '</div>' +
+      return '<div class="progress-row"><div class="name">' + escAttr_(instr) + '</div>' +
         '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%; background:' + (achieved ? 'var(--profit)' : 'var(--accent)') + ';"></div></div>' +
         '<div class="val">' + Math.round(d.actual) + ' / ' + Math.round(d.target) + ' pts</div>' +
         '<div class="status-pill ' + (achieved ? 'status-achieved' : 'status-missed') + '">' + (achieved ? 'ACHIEVED' : 'MISSED') + '</div></div>';
-    });
-    el.innerHTML = html;
+    }).join('');
   }
 
-  function refreshReportsIfReady(){
-    if(journalData.length || tradePlanRows.length){
-      populateReportsFilters();
-      renderReports();
-      renderTradePlanProgress();
+  function renderFno_(allClosed){
+    var segs = SEGMENTS.filter(function(x){ return x !== 'Equity'; });
+    var shown = fnoSegment === 'All FNO' ? segs : [fnoSegment];
+    var closed = allClosed.filter(function(r){ return shown.indexOf(r.Segment) >= 0; });
+    // Buy = bought first (Long), so buying a PE is a buy. Sell = sold first (Short).
+    function side(rows, name){ return rows.filter(function(r){ return (r.Direction === 'Short') === (name === 'Sell'); }); }
+
+    setHtml_('fnoPills', ['All FNO'].concat(segs).map(function(seg){
+      return '<button type="button" class="tab' + (seg === fnoSegment ? ' active' : '') + '" onclick="setFnoSegment(\'' + seg + '\')">' + seg + '</button>';
+    }).join(''));
+    setHtml_('fnoSides', ['Buy', 'Sell'].map(function(name){
+      var s = stats_(side(closed, name));
+      return '<div class="panel"><div class="panel-title">' + fnoSegment + ' · ' + name + ' <span class="scope">' + (name === 'Buy' ? 'Bought first' : 'Sold first') + '</span></div>' +
+        '<div class="side-total ' + moneyClass_(s.net) + '">' + money_(s.net) + '</div><div class="side-sub">net P&amp;L from ' + s.n + ' closed ' + (s.n === 1 ? 'trade' : 'trades') + '</div>' +
+        '<div class="cells cells-4">' + cell_('Win rate', winRate_(s)) + cell_('Profit factor', factor_(s)) + moneyCell_('Avg profit', s.avgProfit) + moneyCell_('Avg loss', s.avgLoss) + '</div></div>';
+    }).join(''));
+
+    document.querySelector('.fno-scope').textContent = fnoSegment;
+    var names = ['CE Buy', 'CE Sell', 'PE Buy', 'PE Sell', 'FUT Buy', 'FUT Sell'];
+    var items = names.map(function(name){
+      var own = closed.filter(function(r){ return r.Strategy_Type === name; });
+      return [name, sum_(own, 'Net_PnL'), own.length];
+    });
+    var other = closed.filter(function(r){ return names.indexOf(r.Strategy_Type) < 0; });
+    if(other.length) items.push(['Other', sum_(other, 'Net_PnL'), other.length]);
+    setHtml_('fnoStrategies', bars_(items));
+
+    function line(label, rows){
+      var s = stats_(rows);
+      return [label, s.n, winRate_(s), s.wins ? moneyTd_(s.avgProfit) : '—', s.losses ? moneyTd_(s.avgLoss) : '—', factor_(s), s.n ? moneyTd_(s.net) : '—'];
     }
+    var lines = [];
+    shown.forEach(function(seg){
+      var own = closed.filter(function(r){ return r.Segment === seg; });
+      ['Buy', 'Sell'].forEach(function(name){ lines.push(line(seg + ' · ' + name, side(own, name))); });
+    });
+    setHtml_('fnoTable', table_(['Segment', '>Trades', '>Win rate', '>Avg profit', '>Avg loss', '>Profit factor', '>Net P&amp;L'], lines, line(fnoSegment, closed)));
+  }
+
+  function renderEquity_(rows, allClosed){
+    var now = new Date();
+    function isEquity(r){ return r.Segment === 'Equity'; }
+    function isOpen(r){ return isEquity(r) && !isClosedRow_(r); }
+    function invested(r){ return (Number(r.Entry_Price) || 0) * (Number(r.Quantity) || 0); }
+    var open = rows.filter(isOpen), closed = allClosed.filter(isEquity), s = stats_(closed);
+    var elsewhere = journalData.filter(isOpen).length - open.length;
+    var totalInvested = open.reduce(function(t, r){ return t + invested(r); }, 0);
+
+    setHtml_('equityCards',
+      cell_('Open trades', open.length, '', elsewhere ? elsewhere + ' more opened outside this period' : 'Held now', 'stat-card') +
+      cell_('Invested in open', money_(totalInvested, true), '', 'Entry price × quantity', 'stat-card') +
+      cell_('Closed trades', s.n, '', winLoss_(s), 'stat-card') +
+      moneyCell_('Net P&amp;L, closed', s.net, 'Win rate ' + winRate_(s), 'stat-card'));
+    document.getElementById('equityOpenNote').textContent = count_(open.length);
+    setHtml_('equityOpen', table_(['Opened', 'Instrument', 'Side', '>Qty', '>Entry', '>Invested', '>Stop loss', '>Risk to stop', '>Days held'], open.map(function(r){
+      var stop = Number(r.Stop_Loss) || 0;
+      var atStop = (stop - Number(r.Entry_Price)) * (Number(r.Quantity) || 0) * (r.Direction === 'Short' ? -1 : 1); // result if the stop is hit
+      return [fmtDate_(r.Entry_Date), escAttr_(r.Instrument_Name), r.Direction === 'Short' ? 'Sell' : 'Buy', rupeesOnly_(escAttr_(r.Quantity)), price_(r.Entry_Price),
+        money_(invested(r), true), stop ? price_(stop) : { v: 'not set', c: 'down' }, stop ? moneyTd_(atStop) : '—', daysBetween_(new Date(r.Entry_Date), now)];
+    }), null, elsewhere ? 'None opened in this period.' : 'No open equity positions.'));
+    document.getElementById('equityClosedNote').textContent = count_(s.n);
+    setHtml_('equityClosed', table_(['Closed', 'Instrument', 'Side', '>Qty', '>Entry', '>Exit', '>Days held', '>Net P&amp;L'], closed.map(function(r){
+      return [fmtDate_(tradeDate_(r)), escAttr_(r.Instrument_Name), r.Direction === 'Short' ? 'Sell' : 'Buy', rupeesOnly_(escAttr_(r.Quantity)), price_(r.Entry_Price), price_(r.Exit_Price),
+        r.Entry_Date ? daysBetween_(new Date(r.Entry_Date), tradeDate_(r)) : '—', moneyTd_(Number(r.Net_PnL))];
+    }), null, 'No equity trades closed in this period.'));
+  }
+  function price_(v){ return '₹' + (Number(v) || 0).toLocaleString('en-IN'); }
+
+  function refreshReportsIfReady(){
+    populateReportsFilters();
+    renderReports();
   }
 
   // Each row holds what its inputs show, plus:
@@ -1415,7 +1656,7 @@
       '<link rel="preconnect" href="https://fonts.googleapis.com">' +
       '<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">' +
       styleTag +
-      '<style>body{padding:0; margin:0;} .modal{max-width:none; width:100%; border:none; border-radius:0; height:100vh; box-sizing:border-box;}</style>' +
+      '<style>body{padding:0; margin:0;} .modal{max-width:none; width:100%; border:none; border-radius:0; min-height:100vh; max-height:none; box-sizing:border-box;}</style>' +
       '</head><body data-theme="' + theme + '">' +
       '<div class="modal"><div class="modal-head"><div class="modal-head-title">' + title + '</div><button class="modal-close" onclick="window.close()">&#10005;</button></div>' +
       '<div id="modalInner">' + content + '</div></div>' +
@@ -1431,6 +1672,7 @@
     'var direction = "Long";',
     'var selectedTradeIdx = null;',
     'var parsedBulkRows = [];',
+    'var bulkUploading = false, uploadedFiles = {}; // contents of files already sent, so none is uploaded twice',
     'var resolvedSegment = "", resolvedInstrumentName = "", resolvedStrategyType = "";',
     '',
     'function setSelectByText(id, text){ var sel = document.getElementById(id); if(!sel || !text) return; for(var i=0;i<sel.options.length;i++){ if(sel.options[i].text === text){ sel.selectedIndex = i; return; } } }',
@@ -1515,6 +1757,7 @@
     '    document.getElementById("f_exitdate_inline").value = fmtDateForInput(PREFILL.Exit_Date);',
     '    document.getElementById("f_exitprice_inline").value = PREFILL.Exit_Price;',
     '    document.getElementById("f_brok_inline").value = PREFILL.Brokerage_Taxes;',
+    '    setSelectOrAdd("f_pltype", PREFILL.Profit_Loss_Type);',
     '    toggleAlreadyClosed();',
     '  }',
     '  document.querySelector("#inlineExitFields .pnl-preview").style.display = "none"; // it ignores lot size; the sheet works out the real P&L',
@@ -1556,6 +1799,7 @@
     '    p.exitPrice = exit;',
     '    p.brokerage = parseFloat(document.getElementById("f_brok_inline").value) || 0;',
     '    p.grossPnl = gross;',
+    '    p.plType = document.getElementById("f_pltype").value;',
     '  }',
     '  return p;',
     '}',
@@ -1567,7 +1811,7 @@
     '    Margin_Used: p.marginUsed, Broker: p.broker, Emotions_Check: p.emotions,',
     '    Context: p.context, Chart_Link: p.chartUrl',
     '  };',
-    '  if(p.exitDate !== undefined){ f.Exit_Date = p.exitDate; f.Exit_Price = p.exitPrice; f.Brokerage_Taxes = p.brokerage; }',
+    '  if(p.exitDate !== undefined){ f.Exit_Date = p.exitDate; f.Exit_Price = p.exitPrice; f.Brokerage_Taxes = p.brokerage; f.Profit_Loss_Type = p.plType; }',
     '  return f;',
     '}',
     'function changedFields(now){',
@@ -1686,7 +1930,7 @@
     '  return rows.filter(function(r){ return r.length > 1 || (r.length===1 && r[0] !== ""); });',
     '}',
     'function handleFile(file){',
-    '  if(!file) return;',
+    '  if(!file || bulkUploading) return;',
     '  var reader = new FileReader(); var isCsv = /\\.csv$/i.test(file.name);',
     '  reader.onload = function(e){',
     '    var rows;',
@@ -1707,20 +1951,30 @@
     '  var body = rows.slice(1).filter(function(r){ return r.some(function(c){return c!=="";}); });',
     '  parsedBulkRows = body.map(function(r){ var obj={}; header.forEach(function(h,i){ obj[h]=r[i]!==undefined?r[i]:""; }); return obj; });',
     '  var h = "<thead><tr>"+header.map(function(hh){return "<th>"+hh+"</th>";}).join("")+"</tr></thead><tbody>";',
-    '  body.slice(0,10).forEach(function(r){ h+="<tr>"+header.map(function(_,i){return "<td>"+(r[i]!==undefined?r[i]:"")+"</td>";}).join("")+"</tr>"; });',
+    '  body.forEach(function(r){ h+="<tr>"+header.map(function(_,i){return "<td>"+(r[i]!==undefined?r[i]:"")+"</td>";}).join("")+"</tr>"; });',
     '  h += "</tbody>";',
     '  document.getElementById("previewTable").innerHTML = h;',
-    '  document.getElementById("previewSummary").textContent = filename+" \u2014 "+body.length+" trade row(s) detected"+(body.length>10?" (showing first 10)":"");',
+    '  document.getElementById("previewSummary").textContent = filename+" \u2014 "+body.length+" trade row(s) detected";',
     '  document.getElementById("previewWrap").classList.add("show");',
+    '  var sent = uploadedFiles[JSON.stringify(parsedBulkRows)];',
+    '  setUploadButton(!sent, sent ? "ALREADY UPLOADED" : "CONFIRM UPLOAD \u2192");',
+    '  document.getElementById("bulkUploadStatus").textContent = sent ? "These trades were already uploaded from this window." : "Uploads each row to Trade_Journal as a new trade, one request per row.";',
     '}',
+    'function setUploadButton(enabled, label){ var b = document.getElementById("bulkUploadBtn"); b.disabled = !enabled; b.textContent = label; }',
     'function submitBulkUpload(){',
+    '  if(bulkUploading || document.getElementById("bulkUploadBtn").disabled) return;',
     '  var status = document.getElementById("bulkUploadStatus");',
     '  var total = parsedBulkRows.length;',
     '  if(!total){ status.textContent = "No rows parsed yet."; return; }',
     '  var done = 0, failed = 0, failedReasons = [];',
+    '  bulkUploading = true;',
+    '  uploadedFiles[JSON.stringify(parsedBulkRows)] = true;',
+    '  setUploadButton(false, "UPLOADING\u2026");',
     '  function next(i){',
     '    if(i >= total){',
-    '      status.textContent = "Done \u2014 " + done + " / " + total + " uploaded" + (failed ? (", " + failed + " failed: " + failedReasons.join("; ")) : "") + ".";',
+    '      bulkUploading = false;',
+    '      setUploadButton(false, failed ? "UPLOAD FINISHED" : "UPLOADED \u2713");',
+    '      status.textContent = "Done \u2014 " + done + " / " + total + " uploaded" + (failed ? (", " + failed + " failed: " + failedReasons.join("; ")) : "") + "." + (failed ? " Put only the failed rows in a new file and upload that." : "");',
     '      opener.fetchJournalData(); opener.fetchConfigData();',
     '      return;',
     '    }',
@@ -1809,35 +2063,6 @@
       aCapEl.className = 'readout ' + (aCap >= pCap ? 'check-ok' : 'check-bad');
     }
   }
-
-  charts.equity = new Chart(document.getElementById('equityChart'), {
-    type: 'line',
-    data: { labels: [], datasets: [
-      { label:'Planned', data:[], borderColor:'#57616F', borderDash:[4,3], pointRadius:0, borderWidth:2, tension:0.3 },
-      { label:'Actual', data:[], borderColor:'#D9A44E', backgroundColor:'rgba(217,164,78,0.08)', fill:true, pointRadius:3, pointBackgroundColor:'#D9A44E', borderWidth:2, tension:0.3 }
-    ]},
-    options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } },
-      scales:{ y:{ grid:{color:'#232C38'}, ticks:{callback:function(v){return '₹'+(v/1000)+'k';}} }, x:{ grid:{display:false} } } }
-  });
-  charts.winrate = new Chart(document.getElementById('winRateChart'), {
-    type:'doughnut', data:{ labels:['Wins','Losses'], datasets:[{ data:[0,0], backgroundColor:['#33D69A','#F0555F'], borderColor:'#121821', borderWidth:3 }] },
-    options:{ responsive:true, maintainAspectRatio:false, cutout:'68%', plugins:{ legend:{ display:false },
-      datalabels:{ display:true, color:'#fff', textStrokeColor:'rgba(0,0,0,0.55)', textStrokeWidth:3,
-        font:{ family:"'IBM Plex Mono', monospace", weight:'600', size:13 },
-        formatter:function(v){ return v > 0 ? v : ''; } } } }
-  });
-  charts.seg = new Chart(document.getElementById('segPnlChart'), {
-    type:'bar', data:{ labels:[], datasets:[{ data:[], backgroundColor:[], borderRadius:4, maxBarThickness:28 }] },
-    options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false, plugins:{ legend:{ display:false } },
-      scales:{ x:{ grid:{color:'#232C38'}, ticks:{callback:function(v){return '₹'+(v/1000)+'k';}} }, y:{ grid:{display:false} } } }
-  });
-  charts.alloc = new Chart(document.getElementById('allocChart'), {
-    type:'doughnut', data:{ labels:[], datasets:[{ data:[], backgroundColor:['#33404F','#3987E5','#33D69A','#D9A44E','#8E6FD1'], borderColor:'#121821', borderWidth:3 }] },
-    options:{ responsive:true, maintainAspectRatio:false, cutout:'60%', plugins:{ legend:{ display:false },
-      datalabels:{ display:true, color:'#fff', textStrokeColor:'rgba(0,0,0,0.55)', textStrokeWidth:3,
-        font:{ family:"'IBM Plex Mono', monospace", weight:'600', size:12 },
-        formatter:function(v){ return v > 0 ? v + '%' : ''; } } } }
-  });
 
   recalcCapital();
   buildRoadmapTable();
